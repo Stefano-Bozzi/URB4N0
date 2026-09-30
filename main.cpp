@@ -4,6 +4,12 @@ using namespace std;
 
 int main(int argc, char *argv[])
 {
+    if (argc < 2){
+    cerr << "\033[1;31m\n\n"
+         << "Warning: no map image specified.\n"
+         << "Please provide a PNG map file as a command-line argument.\n\n"
+         << "\033[0m";
+}
     // load background image for window size
     string map_image_path = argv[1];
     sf::Image background_map;
