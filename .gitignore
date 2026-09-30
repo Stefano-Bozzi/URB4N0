@@ -3,3 +3,6 @@
 
 # Executable files
 build/
+
+# local files
+.vscode
