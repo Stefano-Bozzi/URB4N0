@@ -1,6 +1,7 @@
 #include <iostream>
 #include "map.h"
 #include <SFML/Graphics.hpp>
+#include <optional>
 using namespace std;
 
 int main(int argc, char *argv[])
@@ -10,12 +11,48 @@ int main(int argc, char *argv[])
         cerr << "\033[1;31m\n\n"
              << "[ERROR] Invalid arguments provided.\n"
              << "Please provide a PNG map image and a .pycgr/.pycgrc map data file.\n\n"
-             << "Usage: ./build/urb4n0 <map_image.png> <map_data.pycgr>\n\n"
+             << "Usage: ./build/urb4n0 <map_image.png> <map_data.pycgr> [img_min_long img_min_lat img_max_long img_max_lat]\n\n"
              << "\033[0m";
         return -1;
     }
+
+    float min_x, min_y, max_x, max_y;
+    
     // Map setup -------------------------------------------------
-    Map map(argv[2]);
+
+    std::optional<Map> map;
+    try
+    {
+        map.emplace(argv[2]);
+    }
+    catch(const std::exception& e)
+    {
+        std::cerr << e.what() << '\n';
+        return -1;
+    }
+
+    // try read borders
+    if (argc >= 7)
+    {
+        try {
+            min_x = stof(argv[3]);
+            min_y = stof(argv[4]);
+            max_x = stof(argv[5]);
+            max_y = stof(argv[6]);
+        } catch (const exception& e) {
+            cerr << "\033[1;31m[ERROR] Invalid coordinate format. Please provide numeric values.\033[0m\n";
+            return -1;
+        }
+    }
+    else
+    {
+        // Using map borders
+        min_x = map->get_min_x();
+        min_y = map->get_min_y();
+        max_x = map->get_max_x();
+        max_y = map->get_max_y();
+    }
+
     // graphic setup ---------------------------------------------
     // load background image for window size
     string map_image_path = argv[1];
@@ -70,11 +107,20 @@ int main(int argc, char *argv[])
         window.clear();
         window.draw(sprite);
 
-        for (int i=0; i < map.get_node_n(); i++){
+        for (int i=0; i < map->get_node_n(); i++){
             sf::CircleShape shape(2.f);
-            shape.setPosition({map.get_x(i), map.get_y(i)});
+
+            float x = (map->get_x(i) - min_x) /
+                      (max_x - min_x) *
+                      w_w;
+
+            float y = (max_y - map->get_y(i)) /
+                      (max_y - min_y) *
+                      w_size.y;
+
+            shape.setPosition({x, y});
             // set the shape color to green
-            shape.setFillColor(sf::Color(125, 125, 125,150));
+            shape.setFillColor(sf::Color(125, 125, 125,100));
 
             window.draw(shape);
         }
