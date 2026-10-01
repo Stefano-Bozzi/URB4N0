@@ -103,38 +103,46 @@ Map::Map(std::string filename)
 // --- Get max-min x-y ---
 
 /// Return max x
-float Map::get_max_x(){
+float Map::get_max_x()
+{
     float max_x = nodes[0].pos_x;
     for (int i = 1; i < nodes_number; i++)
     {
-        if (max_x < nodes[i].pos_x) max_x = nodes[i].pos_x;
+        if (max_x < nodes[i].pos_x)
+            max_x = nodes[i].pos_x;
     }
     return max_x;
 }
 /// Return max y
-float Map::get_max_y(){
+float Map::get_max_y()
+{
     float max_y = nodes[0].pos_y;
     for (int i = 1; i < nodes_number; i++)
     {
-        if (max_y < nodes[i].pos_y) max_y = nodes[i].pos_y;
+        if (max_y < nodes[i].pos_y)
+            max_y = nodes[i].pos_y;
     }
     return max_y;
 }
 /// Return min x
-float Map::get_min_x(){
+float Map::get_min_x()
+{
     float min_x = nodes[0].pos_x;
     for (int i = 1; i < nodes_number; i++)
     {
-        if (min_x < nodes[i].pos_x) min_x = nodes[i].pos_x;
+        if (min_x < nodes[i].pos_x)
+            min_x = nodes[i].pos_x;
     }
     return min_x;
 }
 /// Return min y
-float Map::get_min_y(){
+float Map::get_min_y()
+{
     float min_y = nodes[0].pos_y;
     for (int i = 1; i < nodes_number; i++)
     {
-        if (min_y < nodes[i].pos_y) min_y = nodes[i].pos_y;
+        if (min_y < nodes[i].pos_y)
+            min_y = nodes[i].pos_y;
     }
     return min_y;
 }
