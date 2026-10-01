@@ -22,9 +22,7 @@ Map::Map(std::string filename)
     // Check file-opening
     if (!file.is_open())
     {
-        std::cerr << "\033[1;31m\n\n"
-                  << "Error: unable to open file properly.\n\n"
-                  << "\033[0m";
+        throw std::runtime_error("\033[1;31m\n\nERROR: Unable to open map file.\n\n\033[0m");
     }
 
     else
@@ -54,7 +52,7 @@ Map::Map(std::string filename)
                     {
                         edge_number = std::stoi(temp_vars[0]);
                         std::cerr << "\033[1;33m\n\n"
-                                  << "Warning: check if bidirectional edge are count as 1 or 2 separated edges in edge_number.\n\n"
+                                  << "WARNING: check if bidirectional edge are count as 1 or 2 separated edges in edge_number.\n\n"
                                   << "\033[0m";
                     }
                 }
@@ -84,9 +82,7 @@ Map::Map(std::string filename)
                 }
                 else
                 {
-                    std::cerr << "\033[1;31m\n\n"
-                              << "Error during file parsing.\n\n"
-                              << "\033[0m";
+                    throw std::runtime_error("\033[1;31m\n\nERROR: Error during file parsing.\n\n\033[0m");
                 }
 
                 temp_vars.clear();
@@ -97,7 +93,7 @@ Map::Map(std::string filename)
     // Close the file
     file.close();
 
-    std::cout << "\nFile uploaded correctly. map created with success!\n";
+    std::cout << "\n\033[0;32mFile uploaded correctly. map created with success!\n\033[0m";
 }
 
 Map::~Map()
