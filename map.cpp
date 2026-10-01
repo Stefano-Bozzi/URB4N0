@@ -61,8 +61,8 @@ Map::Map(std::string filename)
                 else if (temp_vars.size() == 3)
                 {
                     temp_node.id = std::stoi(temp_vars[0]);
-                    temp_node.pos_x = std::stof(temp_vars[1]);
-                    temp_node.pos_y = std::stof(temp_vars[2]);
+                    temp_node.pos_y = std::stof(temp_vars[1]);
+                    temp_node.pos_x = std::stof(temp_vars[2]);
                     nodes[temp_node.id] = temp_node;
                 }
                 // 6 words: Edge definition (Start, Finish, Length, Type, Speed, Bidirectional)
@@ -130,7 +130,7 @@ float Map::get_min_x()
     float min_x = nodes[0].pos_x;
     for (int i = 1; i < nodes_number; i++)
     {
-        if (min_x < nodes[i].pos_x)
+        if (min_x > nodes[i].pos_x)
             min_x = nodes[i].pos_x;
     }
     return min_x;
@@ -141,7 +141,7 @@ float Map::get_min_y()
     float min_y = nodes[0].pos_y;
     for (int i = 1; i < nodes_number; i++)
     {
-        if (min_y < nodes[i].pos_y)
+        if (min_y > nodes[i].pos_y)
             min_y = nodes[i].pos_y;
     }
     return min_y;
