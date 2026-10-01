@@ -37,6 +37,10 @@ private:
 
 public:
     Map(std::string filename);
+    float get_max_x();
+    float get_max_y();
+    float get_min_x();
+    float get_min_y();
     ~Map();
 };
 #endif
