@@ -5,11 +5,12 @@ using namespace std;
 
 int main(int argc, char *argv[])
 {
-    if (argc < 2)
+    if (argc < 3)
     {
         cerr << "\033[1;31m\n\n"
-             << "ERROR: no map image specified.\n"
-             << "Please provide a PNG map file as a command-line argument.\n\n"
+             << "[ERROR] Invalid arguments provided.\n"
+             << "Please provide a PNG map image and a .pycgr/.pycgrc map data file.\n\n"
+             << "Usage: ./build/urb4n0 <map_image.png> <map_data.pycgr>\n\n"
              << "\033[0m";
         return -1;
     }
@@ -19,12 +20,13 @@ int main(int argc, char *argv[])
     if (!background_map.loadFromFile(map_image_path))
     {
         cerr << "\033[1;31m\n\n"
-             << "ERROR: Unable to load the map image.\n\n"
+             << "[ERROR] Failed to load the background map image.\n"
+             << "Please check the file path and ensure it is a valid image format.\n\n"
              << "\033[0m";
         return -1;
     }
 
-    // create a window with width = 800, and height proportional to map image 800:1 = x:2
+    // create a window with width = 800, and height proportional to map image.
     sf::Vector2u img_size = background_map.getSize();
     uint w_w = 800;
     sf::Vector2u w_size = {w_w, static_cast<unsigned int>((w_w * img_size.y) / img_size.x)};
@@ -52,20 +54,21 @@ int main(int argc, char *argv[])
         if (!texture.loadFromFile(map_image_path))
         {
             cerr << "\033[1;31m\n\n"
-                 << "ERROR: Unable to load the map image.\n\n"
+                 << "[ERROR] Failed to load the map texture.\n"
+                 << "Please check the file path and ensure it is a valid image format.\n\n"
                  << "\033[0m";
             return -1;
         }
 
         sf::Sprite sprite(texture);
 
-        // resize the image
+        /// Scale the sprite to fit the window width
         float scale = static_cast<float>(w_w) / texture.getSize().x;
         sprite.setScale({scale, scale});
 
         window.draw(sprite);
 
-        // display new screen
+        /// Display the new frame
         window.display();
     }
 

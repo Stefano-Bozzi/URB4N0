@@ -5,14 +5,14 @@
 
 /// ------------- MAP FUNCTIONS -------------
 
-/// Represent the constructor, starting from a file MUST occur to produce a map element.
+/// Map constructor: parses a .pycgr file to build the map data structures.
 Map::Map(std::string filename)
 {
     std::string myline;
-    // Read from the text file
+    // Open the text file for reading
     std::ifstream file(filename);
 
-    // temporary variables for info extraction
+    // Temporary variables for information extraction
     std::string temp_string;
     std::vector<std::string> temp_vars;
     map_node temp_node{0, 0.0, 0.0};
@@ -22,12 +22,12 @@ Map::Map(std::string filename)
     // Check file-opening
     if (!file.is_open())
     {
-        throw std::runtime_error("\033[1;31m\n\nERROR: Unable to open map file.\n\n\033[0m");
+        throw std::runtime_error("\033[1;31m\n\n[ERROR] Failed to open the map data file. Please verify the file path.\n\n\033[0m");
     }
 
     else
     {
-        // Use a while loop together with the getline() function to read the file line by line
+        // Read the file line by line
         while (getline(file, myline))
         {
             // ignore empty or comment lines
@@ -39,8 +39,9 @@ Map::Map(std::string filename)
                 {
                     temp_vars.push_back(temp_string);
                 }
-                // if num_node_check is false and there is only one word is the number of nodes,
-                // else of edges, else if there are 3 words are nodes, else edges
+
+                // Determine data type based on the number of tokens parsed
+                // 1 word: total nodes or total edges count
                 if (temp_vars.size() == 1)
                 {
                     if (num_node_check == false)
@@ -52,10 +53,11 @@ Map::Map(std::string filename)
                     {
                         edge_number = std::stoi(temp_vars[0]);
                         std::cerr << "\033[1;33m\n\n"
-                                  << "WARNING: check if bidirectional edge are count as 1 or 2 separated edges in edge_number.\n\n"
+                                  << "[WARNING] Edge count parsed. Ensure 'edge_number' properly accounts for bidirectional edges as 1 or 2 separate entities based on your graph model.\n\n"
                                   << "\033[0m";
                     }
                 }
+                // 3 words: Node definition (ID, Lat, Lon)
                 else if (temp_vars.size() == 3)
                 {
                     temp_node.id = std::stoi(temp_vars[0]);
@@ -63,6 +65,7 @@ Map::Map(std::string filename)
                     temp_node.pos_y = std::stof(temp_vars[2]);
                     nodes[temp_node.id] = temp_node;
                 }
+                // 6 words: Edge definition (Start, Finish, Length, Type, Speed, Bidirectional)
                 else if (temp_vars.size() == 6)
                 {
                     temp_edge.id_start = std::stoi(temp_vars[0]);
@@ -70,7 +73,8 @@ Map::Map(std::string filename)
                     temp_edge.length = std::stof(temp_vars[2]);
                     temp_edge.speed_lim = std::stof(temp_vars[4]);
                     edges.push_back(temp_edge);
-                    // if there are double direction edges are equal to have another edge directed backward.
+
+                    // Handle bidirectional edges by appending a reverse edge
                     if (std::stoi(temp_vars[5]) == 1)
                     {
                         temp_edge.id_start = std::stoi(temp_vars[1]);
@@ -82,7 +86,7 @@ Map::Map(std::string filename)
                 }
                 else
                 {
-                    throw std::runtime_error("\033[1;31m\n\nERROR: Error during file parsing.\n\n\033[0m");
+                    throw std::runtime_error("\033[1;31m\n\n[ERROR] Malformed data encountered. Please ensure the file strictly follows the .pycgr format.\n\n\033[0m");
                 }
 
                 temp_vars.clear();
@@ -93,7 +97,7 @@ Map::Map(std::string filename)
     // Close the file
     file.close();
 
-    std::cout << "\n\033[0;32mFile uploaded correctly. map created with success!\n\033[0m";
+    std::cout << "\n\033[0;32m[SUCCESS] Map data parsed and Map object created successfully!\n\033[0m";
 }
 
 Map::~Map()
