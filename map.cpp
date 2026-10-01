@@ -146,6 +146,27 @@ float Map::get_min_y()
     }
     return min_y;
 }
+// --- Get node x-y ---
+
+///Return node x
+float Map::get_x(int id){
+    return nodes[id].pos_x;
+}
+///Return node y
+float Map::get_y(int id){
+    return nodes[id].pos_y;
+}
+
+// --- Get node-edge total number ---
+
+///Return node number
+int Map::get_node_n(){
+    return nodes_number;
+}
+///Return edge number
+int Map::get_edge_n(){
+    return edge_number;
+}
 
 Map::~Map()
 {

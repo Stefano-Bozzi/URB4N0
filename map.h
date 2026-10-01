@@ -41,6 +41,10 @@ public:
     float get_max_y();
     float get_min_x();
     float get_min_y();
+    float get_x(int);
+    float get_y(int);
+    int get_node_n();
+    int get_edge_n();
     ~Map();
 };
 #endif

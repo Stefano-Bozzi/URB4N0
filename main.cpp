@@ -14,6 +14,9 @@ int main(int argc, char *argv[])
              << "\033[0m";
         return -1;
     }
+    // Map setup -------------------------------------------------
+    Map map(argv[2]);
+    // graphic setup ---------------------------------------------
     // load background image for window size
     string map_image_path = argv[1];
     sf::Image background_map;
@@ -66,6 +69,15 @@ int main(int argc, char *argv[])
         // clear previous screen
         window.clear();
         window.draw(sprite);
+
+        for (int i=0; i < map.get_node_n(); i++){
+            sf::CircleShape shape(2.f);
+            shape.setPosition({map.get_x(i), map.get_y(i)});
+            // set the shape color to green
+            shape.setFillColor(sf::Color(125, 125, 125,150));
+
+            window.draw(shape);
+        }
 
         /// Display the new frame
         window.display();
