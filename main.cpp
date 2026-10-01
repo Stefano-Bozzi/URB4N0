@@ -35,6 +35,23 @@ int main(int argc, char *argv[])
         "URB4N0" // window title
     );
 
+    // load an image for map - sf::Image is only for manipulations, texture and sprite for visualizing the image
+    sf::Texture texture;
+    if (!texture.loadFromFile(map_image_path))
+    {
+        cerr << "\033[1;31m\n\n"
+             << "[ERROR] Failed to load the map texture.\n"
+             << "Please check the file path and ensure it is a valid image format.\n\n"
+             << "\033[0m";
+        return -1;
+    }
+
+    sf::Sprite sprite(texture);
+
+    /// Scale the sprite to fit the window width
+    float scale = static_cast<float>(w_w) / texture.getSize().x;
+    sprite.setScale({scale, scale});
+
     // run the program as long as the window is open
     while (window.isOpen())
     {
@@ -48,24 +65,6 @@ int main(int argc, char *argv[])
 
         // clear previous screen
         window.clear();
-
-        // load an image for map - sf::Image is only for manipulations, texture and sprite for visualizing the image
-        sf::Texture texture;
-        if (!texture.loadFromFile(map_image_path))
-        {
-            cerr << "\033[1;31m\n\n"
-                 << "[ERROR] Failed to load the map texture.\n"
-                 << "Please check the file path and ensure it is a valid image format.\n\n"
-                 << "\033[0m";
-            return -1;
-        }
-
-        sf::Sprite sprite(texture);
-
-        /// Scale the sprite to fit the window width
-        float scale = static_cast<float>(w_w) / texture.getSize().x;
-        sprite.setScale({scale, scale});
-
         window.draw(sprite);
 
         /// Display the new frame
