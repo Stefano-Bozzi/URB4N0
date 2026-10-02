@@ -116,9 +116,9 @@ int main(int argc, char *argv[])
 
             // register click event
             // if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left)) documentation example
-            if (event->is<sf::Event::MouseButtonPressed>()) //is pressed
+            if (event->is<sf::Event::MouseButtonPressed>()) // is pressed
             {
-                if (event->getIf<sf::Event::MouseButtonPressed>()->button==sf::Mouse::Button::Left) //the object button from the event-getIf ... (not so clear but it works)
+                if (event->getIf<sf::Event::MouseButtonPressed>()->button == sf::Mouse::Button::Left) // the object button from the event-getIf ... (not so clear but it works)
                     click_flag = true;
             }
         }
