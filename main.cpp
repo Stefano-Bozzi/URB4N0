@@ -2,6 +2,8 @@
 #include "map.h"
 #include <SFML/Graphics.hpp>
 #include <optional>
+#include <cmath>
+
 using namespace std;
 
 int main(int argc, char *argv[])
@@ -25,7 +27,7 @@ int main(int argc, char *argv[])
     {
         map.emplace(argv[2]);
     }
-    catch(const std::exception& e)
+    catch (const std::exception &e)
     {
         std::cerr << e.what() << '\n';
         return -1;
@@ -34,12 +36,15 @@ int main(int argc, char *argv[])
     // try read borders
     if (argc >= 7)
     {
-        try {
+        try
+        {
             min_x = stof(argv[3]);
             min_y = stof(argv[4]);
             max_x = stof(argv[5]);
             max_y = stof(argv[6]);
-        } catch (const exception& e) {
+        }
+        catch (const exception &e)
+        {
             cerr << "\033[1;31m[ERROR] Invalid coordinate format. Please provide numeric values.\033[0m\n";
             return -1;
         }
@@ -92,6 +97,10 @@ int main(int argc, char *argv[])
     float scale = static_cast<float>(w_w) / texture.getSize().x;
     sprite.setScale({scale, scale});
 
+    // variables for selecting nodes and mouse click
+    int start_node_id = -1;
+    int end_node_id = -1;
+
     // run the program as long as the window is open
     while (window.isOpen())
     {
@@ -103,13 +112,15 @@ int main(int argc, char *argv[])
                 window.close();
         }
 
+        // get RELATIVE mouse position
+        sf::Vector2i mouse_pos = sf::Mouse::getPosition(window);
+
         // clear previous screen
         window.clear();
         window.draw(sprite);
 
-        for (int i=0; i < map->get_node_n(); i++){
-            sf::CircleShape shape(2.f);
-
+        for (int i = 0; i < map->get_node_n(); i++)
+        {
             float x = (map->get_x(i) - min_x) /
                       (max_x - min_x) *
                       w_w;
@@ -118,11 +129,31 @@ int main(int argc, char *argv[])
                       (max_y - min_y) *
                       w_size.y;
 
-            shape.setPosition({x, y});
-            // set the shape color to green
-            shape.setFillColor(sf::Color(125, 125, 125,100));
+            float dist = sqrt((x - mouse_pos.x) * (x - mouse_pos.x) + (y - mouse_pos.y) * (y - mouse_pos.y));
 
-            window.draw(shape);
+            if(i==start_node_id){
+                sf::CircleShape shape(6.f);
+                shape.setFillColor(sf::Color(0, 250, 0, 200));
+                shape.setOrigin({shape.getRadius(), shape.getRadius()});
+                shape.setPosition({x, y});
+                window.draw(shape);
+            }
+            else if (i==end_node_id)
+            {
+                sf::CircleShape shape(6.f);
+                shape.setFillColor(sf::Color(250, 0, 0, 200));
+                shape.setOrigin({shape.getRadius(), shape.getRadius()});
+                shape.setPosition({x, y});
+                window.draw(shape);            
+            }
+            else if (dist < 5)
+            {
+                sf::CircleShape shape(6.f);
+                shape.setFillColor(sf::Color(125, 125, 250, 200));
+                shape.setOrigin({shape.getRadius(), shape.getRadius()});
+                shape.setPosition({x, y});
+                window.draw(shape);
+            }
         }
 
         /// Display the new frame
