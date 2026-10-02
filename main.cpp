@@ -104,12 +104,23 @@ int main(int argc, char *argv[])
     // run the program as long as the window is open
     while (window.isOpen())
     {
+        // flag for click
+        bool click_flag = false;
+
         // check all the window's events that were triggered since the last iteration of the loop
         while (const std::optional event = window.pollEvent())
         {
             // "close requested" event: we close the window
             if (event->is<sf::Event::Closed>())
                 window.close();
+
+            // register click event
+            // if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left)) documentation example
+            if (event->is<sf::Event::MouseButtonPressed>()) //is pressed
+            {
+                if (event->getIf<sf::Event::MouseButtonPressed>()->button==sf::Mouse::Button::Left) //the object button from the event-getIf ... (not so clear but it works)
+                    click_flag = true;
+            }
         }
 
         // get RELATIVE mouse position
@@ -133,11 +144,30 @@ int main(int argc, char *argv[])
 
             float dist = sqrt((x - mouse_pos.x) * (x - mouse_pos.x) + (y - mouse_pos.y) * (y - mouse_pos.y));
 
+            // click behaviour
+            if (click_flag && dist < 5)
+            {
+                if (start_node_id == -1)
+                {
+                    start_node_id = i;
+                }
+                else if ((end_node_id == -1) && (i != start_node_id))
+                {
+                    end_node_id = i;
+                }
+                else
+                {
+                    start_node_id = i;
+                    end_node_id = -1;
+                }
+                click_flag = false;
+            }
+
             // draw node only if selected or saved as start or finish node
             if (i == start_node_id)
             {
                 sf::CircleShape shape(6.f);
-                shape.setFillColor(sf::Color(0, 250, 0, 200));
+                shape.setFillColor(sf::Color(0, 250, 0, 250));
                 shape.setOrigin({shape.getRadius(), shape.getRadius()});
                 shape.setPosition({x, y});
                 window.draw(shape);
@@ -145,7 +175,7 @@ int main(int argc, char *argv[])
             else if (i == end_node_id)
             {
                 sf::CircleShape shape(6.f);
-                shape.setFillColor(sf::Color(250, 0, 0, 200));
+                shape.setFillColor(sf::Color(250, 0, 0, 250));
                 shape.setOrigin({shape.getRadius(), shape.getRadius()});
                 shape.setPosition({x, y});
                 window.draw(shape);
@@ -153,7 +183,7 @@ int main(int argc, char *argv[])
             else if (dist < 5)
             {
                 sf::CircleShape shape(6.f);
-                shape.setFillColor(sf::Color(125, 125, 250, 200));
+                shape.setFillColor(sf::Color(125, 125, 250, 175));
                 shape.setOrigin({shape.getRadius(), shape.getRadius()});
                 shape.setPosition({x, y});
                 window.draw(shape);
