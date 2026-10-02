@@ -19,7 +19,7 @@ int main(int argc, char *argv[])
     }
 
     float min_x, min_y, max_x, max_y;
-    
+
     // Map setup -------------------------------------------------
 
     std::optional<Map> map;
@@ -119,8 +119,10 @@ int main(int argc, char *argv[])
         window.clear();
         window.draw(sprite);
 
+        // main node cicle
         for (int i = 0; i < map->get_node_n(); i++)
         {
+            // get node windows pos
             float x = (map->get_x(i) - min_x) /
                       (max_x - min_x) *
                       w_w;
@@ -131,20 +133,22 @@ int main(int argc, char *argv[])
 
             float dist = sqrt((x - mouse_pos.x) * (x - mouse_pos.x) + (y - mouse_pos.y) * (y - mouse_pos.y));
 
-            if(i==start_node_id){
+            // draw node only if selected or saved as start or finish node
+            if (i == start_node_id)
+            {
                 sf::CircleShape shape(6.f);
                 shape.setFillColor(sf::Color(0, 250, 0, 200));
                 shape.setOrigin({shape.getRadius(), shape.getRadius()});
                 shape.setPosition({x, y});
                 window.draw(shape);
             }
-            else if (i==end_node_id)
+            else if (i == end_node_id)
             {
                 sf::CircleShape shape(6.f);
                 shape.setFillColor(sf::Color(250, 0, 0, 200));
                 shape.setOrigin({shape.getRadius(), shape.getRadius()});
                 shape.setPosition({x, y});
-                window.draw(shape);            
+                window.draw(shape);
             }
             else if (dist < 5)
             {
