@@ -52,9 +52,6 @@ Map::Map(std::string filename)
                     else
                     {
                         edge_number = std::stoi(temp_vars[0]);
-                        std::cerr << "\033[1;33m\n\n"
-                                  << "[WARNING] Edge count parsed. Ensure 'edge_number' properly accounts for bidirectional edges as 1 or 2 separate entities based on your graph model.\n\n"
-                                  << "\033[0m";
                     }
                 }
                 // 3 words: Node definition (ID, Lat, Lon)
@@ -96,6 +93,7 @@ Map::Map(std::string filename)
 
     // Close the file
     file.close();
+    edge_number = edges.size();
 
     std::cout << "\n\033[0;32m[SUCCESS] Map data parsed and Map object created successfully!\n\033[0m";
 }
@@ -170,6 +168,12 @@ int Map::get_node_n()
 int Map::get_edge_n()
 {
     return edge_number;
+}
+
+// Return an edge obj
+map_edge Map::get_edge(int id)
+{
+    return edges[id];
 }
 
 Map::~Map()

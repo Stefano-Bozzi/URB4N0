@@ -36,6 +36,7 @@ private:
     std::vector<map_edge> edges;
 
 public:
+    Map() {}
     Map(std::string filename);
     float get_max_x();
     float get_max_y();
@@ -45,6 +46,7 @@ public:
     float get_y(int);
     int get_node_n();
     int get_edge_n();
+    map_edge get_edge(int);
     ~Map();
 };
 #endif
