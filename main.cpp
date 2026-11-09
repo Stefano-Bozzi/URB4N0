@@ -42,10 +42,13 @@ int main(int argc, char *argv[])
     }
 
     // try read borders
+    // try read borders
     if (argc >= 6)
     {
         try
         {
+            if (argc < 9)
+                throw std::invalid_argument("Missing coordinates");
             min_x = stof(argv[5]);
             min_y = stof(argv[6]);
             max_x = stof(argv[7]);
@@ -269,7 +272,7 @@ int main(int argc, char *argv[])
                     running_flag = false;
                     break;
                 }
-                if (u == start_node_id)
+                if (k == 0 || u == start_node_id)
                 {
                     continue;
                 }
@@ -291,7 +294,7 @@ int main(int argc, char *argv[])
 
                 // set visiting color
                 sf::CircleShape s_node(2.5f);
-                s_node.setFillColor(sf::Color(230, 0, 115, 0));
+                s_node.setFillColor(sf::Color(230, 0, 115, 0)); // for now not necessary, maybe later
                 s_node.setOrigin({s_node.getRadius(), s_node.getRadius()});
                 s_node.setPosition({x, y});
                 window.draw(s_node);

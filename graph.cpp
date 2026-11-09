@@ -69,9 +69,9 @@ Graph::Graph(Map &map, std::string impl, std::string metr)
     }
     else
     {
-        std::cout << "  Mode': Adjacent Matrix + Array\n";
-        std::cout << "  S(n) : O(|n|^2)\n";
-        std::cout << "  T(n)  : O(|n|^2)     -> " << build_seconds << " s\n";
+        std::cout << "  Mode: Adjacent Matrix + Array\n";
+        std::cout << "  S(n) : O(n^2)\n";
+        std::cout << "  T(n)  : O(n^2)     -> " << build_seconds << " s\n";
     }
     std::cout << "==================================================================\n";
     std::cout << "Select on map Start (Green) and End (Red), then press ENTER or select again other starting and ending nodes.\n\n";
@@ -162,7 +162,7 @@ void Graph::dijkstra(int v0, int end_id)
             // Riga 7: if D[w] == +inf => break -> Tempo: O(1)
             if (D[w] == INF)
             {
-                std::cout << "  Destination node number '" << end_id << "' NOT reachable (D[end] = +inf).\n";
+                std::cout << "  Destination node number " << end_id << " NOT reachable (D[end] = +inf).\n";
                 break;
             }
 
@@ -174,7 +174,11 @@ void Graph::dijkstra(int v0, int end_id)
             visited_order.push_back(w);
 
             if (w == end_id)
+            {
+                std::cout << "[|S|=" << S.size() << " | |V\\S|=" << V_min_S.size() << "] "
+                          << "Choosen destination w=" << w << " with final D[w]=" << D[w] << "\n";
                 break;
+            }
 
             // Righe 9-10: for each v in V \ S: D[v] <- min(D[v], D[w] + L(w, v))
             // Costo iterazione i: Theta(|V| - i) | Costo totale sul while: Theta(|V|^2)
@@ -229,8 +233,8 @@ void Graph::dijkstra(int v0, int end_id)
     }
     else
     {
-        std::cout << "  Righe 1-4 (Init D, S, V'\'S)             [Time: O(|V|)]      : " << init_sec << " s\n";
-        std::cout << "  Riga 6+8  (Search min D[w] on V'\'S)     [Time: O(|V|^2)]    : " << min_search_sec << " s\n";
+        std::cout << "  Righe 1-4 (Init D, S, V\\S)             [Time: O(|V|)]      : " << init_sec << " s\n";
+        std::cout << "  Riga 6+8  (Search min D[w] on V\\S)     [Time: O(|V|^2)]    : " << min_search_sec << " s\n";
         std::cout << "  Righe 9-10(Relaxation  D[v])           [Time: O(|V|^2)]    : " << update_sec << " s\n";
         std::cout << "  ----------------------------------------------------------------\n";
         std::cout << "  Total Time cost: T(n) = O(|V|^2)       |         Space: S(n) = O(|V|^2)        (with n:=|V|)\n";
@@ -250,7 +254,7 @@ void Graph::dijkstra(int v0, int end_id)
     }
     else
     {
-        std::cout << "  Destination node number '" << end_id << "' NOT reachable (D[end] = +inf).\n";
+        std::cout << "  Destination node number " << end_id << " NOT reachable (D[end] = +inf).\n";
     }
     std::cout << "==================================================================\n\n";
 }
