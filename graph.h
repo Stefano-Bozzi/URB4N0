@@ -21,7 +21,7 @@ private:
     std::vector<std::vector<float>> GraphMatrix;
 
     // 2. Adjacent List
-    //todo
+    // todo
 
 public:
     // Structures Dijkstra(G, v0) -> Space: Theta(|V|)

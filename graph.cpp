@@ -18,7 +18,8 @@ Graph::Graph(Map &map, std::string impl, std::string metr)
     float INF = std::numeric_limits<float>::infinity();
     auto start_time = std::chrono::high_resolution_clock::now();
 
-    if(implementation == "priority_queue" || implementation == "priority-queue"){
+    if (implementation == "priority_queue" || implementation == "priority-queue")
+    {
         implementation = "priority_queue";
         // todo
     }
@@ -31,21 +32,26 @@ Graph::Graph(Map &map, std::string impl, std::string metr)
         for (int v = 0; v < node_n; v++)
             GraphMatrix[v][v] = 0.0;
 
-        for (int i = 0; i < edge_n; i++){
+        for (int i = 0; i < edge_n; i++)
+        {
             map_edge e = map.get_edge(i);
             float weight = 0.;
-            if (metrics == "space") weight = e.length;
+            if (metrics == "space")
+                weight = e.length;
             else if (metrics == "time")
             {
-             weight = e.length / e.speed_lim;
+                weight = e.length / e.speed_lim;
             }
-            else{
-        throw std::runtime_error("\033[1;31m\n\n[ERROR] Metrics not specified correctly. Please verify the usage.\n\n\033[0m");
-    }
+            else
+            {
+                throw std::runtime_error("\033[1;31m\n\n[ERROR] Metrics not specified correctly. Please verify the usage.\n\n\033[0m");
+            }
             if (weight < GraphMatrix[e.id_start][e.id_finish])
                 GraphMatrix[e.id_start][e.id_finish] = weight; // questo garantisce che io non abbia cose strane di spazio/tempo. così lascio infinito e bona.
-        }    }
-    else{
+        }
+    }
+    else
+    {
         throw std::runtime_error("\033[1;31m\n\n[ERROR] Implementation not specified correctly. Please verify the usage.\n\n\033[0m");
     }
 
@@ -59,7 +65,7 @@ Graph::Graph(Map &map, std::string impl, std::string metr)
     std::cout << "  Weight definition  : " << (metrics == "space" ? "space (Space - on foot)" : "Time (length / speed_lim - car)") << "\n";
     if (implementation == "priority_queue")
     {
-        //todo
+        // todo
     }
     else
     {
@@ -84,28 +90,30 @@ void Graph::dijkstra(int v0, int end_id)
     visited_order.clear();
     path.clear();
 
-    //riservo lo spazio giusto così sono sicuro che pop e push costino O(1)
+    // riservo lo spazio giusto così sono sicuro che pop e push costino O(1)
     S.clear();
     V_min_S.clear();
 
     S.reserve(node_n);
     V_min_S.reserve(node_n);
-    
+
     // inizializzo V_min_S
-    for (int i=0; i<node_n; i++) {
-        if(i!=v0) V_min_S.push_back(i);}
+    for (int i = 0; i < node_n; i++)
+    {
+        if (i != v0)
+            V_min_S.push_back(i);
+    }
 
     float init_sec = 0.0;
     float min_search_sec = 0.0;
     float update_sec = 0.0;
-    //int print_step = 1;//every step or (node_n / 15 > 0) ? (node_n / 15) : 1;
+    // int print_step = 1;//every step or (node_n / 15 > 0) ? (node_n / 15) : 1;
 
     std::cout << "\n------------------------------------------------------------------\n";
     std::cout << "ESECUZIONE DIJKSTRA(G, v0 = " << v0 << ") -> Destinazione = " << end_id << "\n";
     std::cout << "------------------------------------------------------------------\n";
 
     auto total_start = std::chrono::high_resolution_clock::now();
-
 
     // -------------------------- START MAIN ALGORITHM --------------------------
     if (implementation == "priority_queue")
@@ -126,10 +134,10 @@ void Graph::dijkstra(int v0, int end_id)
         // Righe 3-4: for each v in V \ S: D[v] = L(v0, v) -> Tempo: Theta(|V|)
         for (int i = 0; i < V_min_S.size(); i++)
         {
-            int v=V_min_S[i];
-                D[v] = GraphMatrix[v0][v];
-                if (D[v] < INF)
-                    pi[v] = v0; // qui salvo il predecessore
+            int v = V_min_S[i];
+            D[v] = GraphMatrix[v0][v];
+            if (D[v] < INF)
+                pi[v] = v0; // qui salvo il predecessore
         }
 
         auto t1 = std::chrono::high_resolution_clock::now();
@@ -152,7 +160,8 @@ void Graph::dijkstra(int v0, int end_id)
             min_search_sec += std::chrono::duration<float>(tm1 - tm0).count();
 
             // Riga 7: if D[w] == +inf => break -> Tempo: O(1)
-            if (D[w] == INF){
+            if (D[w] == INF)
+            {
                 std::cout << "  Destination node number '" << end_id << "' NOT reachable (D[end] = +inf).\n";
                 break;
             }
@@ -164,7 +173,8 @@ void Graph::dijkstra(int v0, int end_id)
             S.push_back(w);
             visited_order.push_back(w);
 
-            if (w==end_id) break;
+            if (w == end_id)
+                break;
 
             // Righe 9-10: for each v in V \ S: D[v] <- min(D[v], D[w] + L(w, v))
             // Costo iterazione i: Theta(|V| - i) | Costo totale sul while: Theta(|V|^2)
@@ -175,23 +185,23 @@ void Graph::dijkstra(int v0, int end_id)
             for (int i = 0; i < V_min_S.size(); i++)
             {
                 int v = V_min_S[i];
-                    if (D[w] + GraphMatrix[w][v] < D[v])
-                    {
-                        old_d = D[v];
-                        D[v] = D[w] + GraphMatrix[w][v];
-                        pi[v] = w;
-                        updated_v = v;
-                    }
+                if (D[w] + GraphMatrix[w][v] < D[v])
+                {
+                    old_d = D[v];
+                    D[v] = D[w] + GraphMatrix[w][v];
+                    pi[v] = w;
+                    updated_v = v;
+                }
             }
             auto tu1 = std::chrono::high_resolution_clock::now();
             update_sec += std::chrono::duration<float>(tu1 - tu0).count();
 
             // Stampa in tempo reale l'evoluzione di S e D[v]
-                std::cout << "[|S|=" << S.size() << " | |V\\S|=" << V_min_S.size() << "] "
-                          << "Choosen w=" << w << " with D[w]=" << D[w];
-                if (updated_v != -1)
-                    std::cout << "  --> Relaxed D[" << updated_v << "]: " << old_d << " -> " << D[updated_v];
-                std::cout << "\n";
+            std::cout << "[|S|=" << S.size() << " | |V\\S|=" << V_min_S.size() << "] "
+                      << "Choosen w=" << w << " with D[w]=" << D[w];
+            if (updated_v != -1)
+                std::cout << "  --> Relaxed D[" << updated_v << "]: " << old_d << " -> " << D[updated_v];
+            std::cout << "\n";
         }
     }
 
@@ -215,7 +225,7 @@ void Graph::dijkstra(int v0, int end_id)
     std::cout << "==================================================================\n";
     if (implementation == "priority_queue")
     {
-        //todo
+        // todo
     }
     else
     {
@@ -247,5 +257,5 @@ void Graph::dijkstra(int v0, int end_id)
 
 Graph::~Graph()
 {
-    //todo adj list
+    // todo adj list
 }

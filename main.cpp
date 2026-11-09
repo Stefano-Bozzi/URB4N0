@@ -146,14 +146,17 @@ int main(int argc, char *argv[])
             if (event->is<sf::Event::MouseButtonPressed>()) // is pressed
             {
                 if (event->getIf<sf::Event::MouseButtonPressed>()->button == sf::Mouse::Button::Left)
-                    if (running_flag == false) click_flag = true;
+                    if (running_flag == false)
+                        click_flag = true;
             }
 
-            //register enter event
+            // register enter event
             if (event->is<sf::Event::KeyPressed>()) // is pressed
             {
-                if (event->getIf<sf::Event::KeyPressed>()->code == sf::Keyboard::Key::Enter){
-                    if (is_ready_flag == true) enter_flag = true;
+                if (event->getIf<sf::Event::KeyPressed>()->code == sf::Keyboard::Key::Enter)
+                {
+                    if (is_ready_flag == true)
+                        enter_flag = true;
                 }
             }
         }
@@ -165,7 +168,8 @@ int main(int argc, char *argv[])
         window.clear();
         window.draw(sprite);
 
-        if(enter_flag == true){
+        if (enter_flag == true)
+        {
             start_id = start_node_id;
             end_id = end_node_id;
             cout << "START NODE ID: " << start_id << "\n";
@@ -176,18 +180,19 @@ int main(int argc, char *argv[])
             drawn_visited = 0;
             running_flag = true;
         }
-        else{
+        else
+        {
             // main node cicle
             for (int i = 0; i < map.get_node_n(); i++)
             {
                 // get node windows pos
                 float x = (map.get_x(i) - min_x) /
-                        (max_x - min_x) *
-                        w_w;
+                          (max_x - min_x) *
+                          w_w;
 
                 float y = (max_y - map.get_y(i)) /
-                        (max_y - min_y) *
-                        w_size.y;
+                          (max_y - min_y) *
+                          w_size.y;
 
                 float dist = sqrt((x - mouse_pos.x) * (x - mouse_pos.x) + (y - mouse_pos.y) * (y - mouse_pos.y));
 
@@ -240,7 +245,7 @@ int main(int argc, char *argv[])
             }
         }
 
-        //START DIJKSTRA VISUALIZATION
+        // START DIJKSTRA VISUALIZATION
         if (!graph.visited_order.empty())
         {
             // Avanza gradualmente il disegno dei nodi entrati in S
@@ -264,19 +269,20 @@ int main(int argc, char *argv[])
                     running_flag = false;
                     break;
                 }
-                if (u == start_node_id){
+                if (u == start_node_id)
+                {
                     continue;
                 }
 
                 float x = (map.get_x(u) - min_x) / (max_x - min_x) * w_w;
                 float y = (max_y - map.get_y(u)) / (max_y - min_y) * w_size.y;
 
-                int u_prec = graph.visited_order[k-1];
-                
+                int u_prec = graph.visited_order[k - 1];
+
                 float x_prev = (map.get_x(u_prec) - min_x) / (max_x - min_x) * w_w;
                 float y_prev = (max_y - map.get_y(u_prec)) / (max_y - min_y) * w_size.y;
-                
-                //Change visited color
+
+                // Change visited color
                 sf::CircleShape s_node_prev(2.5f);
                 s_node_prev.setFillColor(sf::Color(125, 125, 250, 170));
                 s_node_prev.setOrigin({s_node_prev.getRadius(), s_node_prev.getRadius()});
@@ -304,7 +310,7 @@ int main(int argc, char *argv[])
                     float y = (max_y - map.get_y(u)) / (max_y - min_y) * w_size.y;
 
                     sf::CircleShape path_node(4.f);
-                    path_node.setFillColor(sf::Color(148,0,211, 255));
+                    path_node.setFillColor(sf::Color(148, 0, 211, 255));
                     path_node.setOrigin({path_node.getRadius(), path_node.getRadius()});
                     path_node.setPosition({x, y});
                     window.draw(path_node);
@@ -312,18 +318,18 @@ int main(int argc, char *argv[])
                 float x = (map.get_x(start_node_id) - min_x) / (max_x - min_x) * w_w;
                 float y = (max_y - map.get_y(start_node_id)) / (max_y - min_y) * w_size.y;
 
-                    sf::CircleShape path_node(6.f);
-                    path_node.setFillColor(sf::Color(0,250,0, 255));
-                    path_node.setOrigin({path_node.getRadius(), path_node.getRadius()});
-                    path_node.setPosition({x, y});
-                    window.draw(path_node);
+                sf::CircleShape path_node(6.f);
+                path_node.setFillColor(sf::Color(0, 250, 0, 255));
+                path_node.setOrigin({path_node.getRadius(), path_node.getRadius()});
+                path_node.setPosition({x, y});
+                window.draw(path_node);
                 x = (map.get_x(end_node_id) - min_x) / (max_x - min_x) * w_w;
                 y = (max_y - map.get_y(end_node_id)) / (max_y - min_y) * w_size.y;
 
-                    path_node.setFillColor(sf::Color(250,0,0, 255));
-                    path_node.setOrigin({path_node.getRadius(), path_node.getRadius()});
-                    path_node.setPosition({x, y});
-                    window.draw(path_node);
+                path_node.setFillColor(sf::Color(250, 0, 0, 255));
+                path_node.setOrigin({path_node.getRadius(), path_node.getRadius()});
+                path_node.setPosition({x, y});
+                window.draw(path_node);
             }
         }
 
