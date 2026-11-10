@@ -128,6 +128,18 @@ int main(int argc, char *argv[])
     // contatore per animare a schermo i nodi visitati in S
     int drawn_visited = 0;
 
+    // texture for visited but not definitve nodes in final animation
+    sf::RenderTexture visited_texture(w_size);
+    visited_texture.clear(sf::Color::Transparent);
+    visited_texture.display();
+    sf::Sprite visited_sprite(visited_texture.getTexture());
+
+    // texture for definitve path nodes in final animation
+    sf::RenderTexture path_texture(w_size);
+    path_texture.clear(sf::Color::Transparent);
+    path_texture.display();
+    sf::Sprite path_sprite(path_texture.getTexture());
+
     // run the program as long as the window is open
     while (window.isOpen())
     {
@@ -182,6 +194,10 @@ int main(int argc, char *argv[])
             graph.dijkstra(start_id, end_id);
             drawn_visited = 0;
             running_flag = true;
+            visited_texture.clear(sf::Color::Transparent);
+            visited_texture.display();
+            path_texture.clear(sf::Color::Transparent);
+            path_texture.display();
         }
         else
         {
@@ -218,6 +234,10 @@ int main(int argc, char *argv[])
                         // to erase history for new run
                         graph.visited_order.clear(); 
                         graph.path.clear();
+                        visited_texture.clear(sf::Color::Transparent);
+                        visited_texture.display();
+                        path_texture.clear(sf::Color::Transparent);
+                        path_texture.display();
                     }
                     click_flag = false;
                 }
@@ -256,56 +276,61 @@ int main(int argc, char *argv[])
             // Avanza gradualmente il disegno dei nodi entrati in S
             if (running_flag)
             {
-                int step = (graph.visited_order.size() / 80 > 0) ? (graph.visited_order.size() / 80) : 1;
+                int step = 1;
+                int prev_drawn = drawn_visited;
                 drawn_visited += step;
                 if (drawn_visited >= (int)graph.visited_order.size())
                 {
                     drawn_visited = graph.visited_order.size();
                     running_flag = false;
                 }
+
+                // 1. Disegna i nodi esplorati in S fino a end_id
+                for (int k = prev_drawn; k < drawn_visited; k++)
+                {
+                    int u = graph.visited_order[k];
+                    if (u == end_id)
+                    {
+                        running_flag = false;
+                        break;
+                    }
+                    if (k == 0 || u == start_node_id)
+                    {
+                        continue;
+                    }
+
+                    float x = (map.get_x(u) - min_x) / (max_x - min_x) * w_w;
+                    float y = (max_y - map.get_y(u)) / (max_y - min_y) * w_size.y;
+
+                    int u_prec = graph.visited_order[k - 1];
+
+                    float x_prev = (map.get_x(u_prec) - min_x) / (max_x - min_x) * w_w;
+                    float y_prev = (max_y - map.get_y(u_prec)) / (max_y - min_y) * w_size.y;
+
+                    // Change visited color
+                    sf::CircleShape s_node_prev(2.5f);
+                    s_node_prev.setFillColor(sf::Color(125, 125, 250, 150));
+                    s_node_prev.setOrigin({s_node_prev.getRadius(), s_node_prev.getRadius()});
+                    s_node_prev.setPosition({x_prev, y_prev});
+                    visited_texture.draw(s_node_prev);
+
+                    // set visiting color
+                    sf::CircleShape s_node(2.5f);
+                    s_node.setFillColor(sf::Color(230, 0, 115, 0)); // for now not necessary, maybe later
+                    s_node.setOrigin({s_node.getRadius(), s_node.getRadius()});
+                    s_node.setPosition({x, y});
+                    visited_texture.draw(s_node);
+                }
+                visited_texture.display();
             }
 
-            // 1. Disegna i nodi esplorati in S (in azzurro) fino a end_id
-            for (int k = 0; k < drawn_visited; k++)
-            {
-                int u = graph.visited_order[k];
-                if (u == end_id)
-                {
-                    running_flag = false;
-                    break;
-                }
-                if (k == 0 || u == start_node_id)
-                {
-                    continue;
-                }
+            window.draw(visited_sprite);
 
-                float x = (map.get_x(u) - min_x) / (max_x - min_x) * w_w;
-                float y = (max_y - map.get_y(u)) / (max_y - min_y) * w_size.y;
-
-                int u_prec = graph.visited_order[k - 1];
-
-                float x_prev = (map.get_x(u_prec) - min_x) / (max_x - min_x) * w_w;
-                float y_prev = (max_y - map.get_y(u_prec)) / (max_y - min_y) * w_size.y;
-
-                // Change visited color
-                sf::CircleShape s_node_prev(2.5f);
-                s_node_prev.setFillColor(sf::Color(125, 125, 250, 150));
-                s_node_prev.setOrigin({s_node_prev.getRadius(), s_node_prev.getRadius()});
-                s_node_prev.setPosition({x_prev, y_prev});
-                window.draw(s_node_prev);
-
-                // set visiting color
-                sf::CircleShape s_node(2.5f);
-                s_node.setFillColor(sf::Color(230, 0, 115, 0)); // for now not necessary, maybe later
-                s_node.setOrigin({s_node.getRadius(), s_node.getRadius()});
-                s_node.setPosition({x, y});
-                window.draw(s_node);
-            }
-
-            // 2. Quando l'esplorazione arriva a destinazione, disegna il cammino minimo (in giallo)
+            // 2. Quando l'esplorazione arriva a destinazione, disegna il cammino minimo
             if (!running_flag)
             {
-                for (int k = 0; k < (int)graph.path.size(); k++)
+                int path_drawn = 0;
+                for (int k = path_drawn; k < (int)graph.path.size(); k++)//int k = 0; k < (int)graph.path.size(); k++
                 {
                     int u = graph.path[k];
                     if (u == start_node_id || u == end_node_id)
@@ -318,8 +343,12 @@ int main(int argc, char *argv[])
                     path_node.setFillColor(sf::Color(148, 0, 211, 255));
                     path_node.setOrigin({path_node.getRadius(), path_node.getRadius()});
                     path_node.setPosition({x, y});
-                    window.draw(path_node);
+                    path_texture.draw(path_node);
+                    path_drawn++;
                 }
+                path_texture.display();
+                window.draw(path_sprite);
+
                 float x = (map.get_x(start_node_id) - min_x) / (max_x - min_x) * w_w;
                 float y = (max_y - map.get_y(start_node_id)) / (max_y - min_y) * w_size.y;
 
