@@ -232,9 +232,9 @@ int main(int argc, char *argv[])
                     {
                         start_node_id = i;
                         end_node_id = -1;
-                        
+
                         // to erase history for new run
-                        graph.visited_order.clear(); 
+                        graph.visited_order.clear();
                         graph.path.clear();
                         visited_texture.clear(sf::Color::Transparent);
                         visited_texture.display();
@@ -331,31 +331,31 @@ int main(int argc, char *argv[])
             // 2. Quando l'esplorazione arriva a destinazione, disegna il cammino minimo
             if (!running_flag)
             {
-            if (path_drawn < (int)graph.path.size())
-            {
-                int step = 1;
-                int prev_path = path_drawn;
-                path_drawn += step;
-                if (path_drawn > (int)graph.path.size())
-                    path_drawn = graph.path.size();
-
-                for (int k = prev_path; k < path_drawn; k++)//int k = 0; k < (int)graph.path.size(); k++
+                if (path_drawn < (int)graph.path.size())
                 {
-                    int u = graph.path[k];
-                    if (u == start_node_id || u == end_node_id)
-                        continue;
+                    int step = 1;
+                    int prev_path = path_drawn;
+                    path_drawn += step;
+                    if (path_drawn > (int)graph.path.size())
+                        path_drawn = graph.path.size();
 
-                    float x = (map.get_x(u) - min_x) / (max_x - min_x) * w_w;
-                    float y = (max_y - map.get_y(u)) / (max_y - min_y) * w_size.y;
+                    for (int k = prev_path; k < path_drawn; k++) // int k = 0; k < (int)graph.path.size(); k++
+                    {
+                        int u = graph.path[k];
+                        if (u == start_node_id || u == end_node_id)
+                            continue;
 
-                    sf::CircleShape path_node(4.f);
-                    path_node.setFillColor(sf::Color(148, 0, 211, 255));
-                    path_node.setOrigin({path_node.getRadius(), path_node.getRadius()});
-                    path_node.setPosition({x, y});
-                    path_texture.draw(path_node);
+                        float x = (map.get_x(u) - min_x) / (max_x - min_x) * w_w;
+                        float y = (max_y - map.get_y(u)) / (max_y - min_y) * w_size.y;
+
+                        sf::CircleShape path_node(4.f);
+                        path_node.setFillColor(sf::Color(148, 0, 211, 255));
+                        path_node.setOrigin({path_node.getRadius(), path_node.getRadius()});
+                        path_node.setPosition({x, y});
+                        path_texture.draw(path_node);
+                    }
+                    path_texture.display();
                 }
-                path_texture.display();
-            }
                 window.draw(path_sprite);
 
                 float x = (map.get_x(start_node_id) - min_x) / (max_x - min_x) * w_w;
