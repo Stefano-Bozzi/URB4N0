@@ -8,6 +8,30 @@
 
 /// ------------- GRAPH CLASS AND DATA STRUCTURES -------------
 
+/// -------- Adj List Structure -------
+
+/// single adjacent list element. id, value, pointer to next.
+struct adj_node
+{
+    int id;
+    float weight;
+    adj_node *next;
+};
+
+/// single asj list: point to head and enqueue at head
+struct adj_list
+{
+    adj_node *head = nullptr; //default value point to nothing
+
+    ///add an element at head
+    void enqueue(int id, float weight)
+    {
+        adj_node *new_node = new adj_node{id, weight, head};
+        head = new_node;
+    }
+};
+
+/// -------------- GRAPH -------------- 
 /// Represents a Graph with an adjacent matrix or an adjacent list.
 class Graph
 {
@@ -21,7 +45,7 @@ private:
     std::vector<std::vector<float>> GraphMatrix;
 
     // 2. Adjacent List
-    // todo
+    std::vector<std::vector<float>> GraphList;
 
 public:
     // Structures Dijkstra(G, v0) -> Space: Theta(|V|)
