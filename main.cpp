@@ -214,7 +214,9 @@ int main(int argc, char *argv[])
                     {
                         start_node_id = i;
                         end_node_id = -1;
-                        graph.visited_order.clear();
+                        
+                        // to erase history for new run
+                        graph.visited_order.clear(); 
                         graph.path.clear();
                     }
                     click_flag = false;
@@ -287,7 +289,7 @@ int main(int argc, char *argv[])
 
                 // Change visited color
                 sf::CircleShape s_node_prev(2.5f);
-                s_node_prev.setFillColor(sf::Color(125, 125, 250, 170));
+                s_node_prev.setFillColor(sf::Color(125, 125, 250, 150));
                 s_node_prev.setOrigin({s_node_prev.getRadius(), s_node_prev.getRadius()});
                 s_node_prev.setPosition({x_prev, y_prev});
                 window.draw(s_node_prev);
