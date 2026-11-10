@@ -127,6 +127,7 @@ int main(int argc, char *argv[])
 
     // contatore per animare a schermo i nodi visitati in S
     int drawn_visited = 0;
+    int path_drawn = 0;
 
     // texture for visited but not definitve nodes in final animation
     sf::RenderTexture visited_texture(w_size);
@@ -193,6 +194,7 @@ int main(int argc, char *argv[])
             // Esegue Dijkstra e stampa a terminale tempi e aggiornamenti di D[v]
             graph.dijkstra(start_id, end_id);
             drawn_visited = 0;
+            path_drawn = 0;
             running_flag = true;
             visited_texture.clear(sf::Color::Transparent);
             visited_texture.display();
@@ -276,7 +278,7 @@ int main(int argc, char *argv[])
             // Avanza gradualmente il disegno dei nodi entrati in S
             if (running_flag)
             {
-                int step = 1;
+                int step = std::max(1, (int)(graph.visited_order.size() / 2000));
                 int prev_drawn = drawn_visited;
                 drawn_visited += step;
                 if (drawn_visited >= (int)graph.visited_order.size())
@@ -329,8 +331,15 @@ int main(int argc, char *argv[])
             // 2. Quando l'esplorazione arriva a destinazione, disegna il cammino minimo
             if (!running_flag)
             {
-                int path_drawn = 0;
-                for (int k = path_drawn; k < (int)graph.path.size(); k++)//int k = 0; k < (int)graph.path.size(); k++
+            if (path_drawn < (int)graph.path.size())
+            {
+                int step = 1;
+                int prev_path = path_drawn;
+                path_drawn += step;
+                if (path_drawn > (int)graph.path.size())
+                    path_drawn = graph.path.size();
+
+                for (int k = prev_path; k < path_drawn; k++)//int k = 0; k < (int)graph.path.size(); k++
                 {
                     int u = graph.path[k];
                     if (u == start_node_id || u == end_node_id)
@@ -344,9 +353,9 @@ int main(int argc, char *argv[])
                     path_node.setOrigin({path_node.getRadius(), path_node.getRadius()});
                     path_node.setPosition({x, y});
                     path_texture.draw(path_node);
-                    path_drawn++;
                 }
                 path_texture.display();
+            }
                 window.draw(path_sprite);
 
                 float x = (map.get_x(start_node_id) - min_x) / (max_x - min_x) * w_w;
