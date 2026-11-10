@@ -3,6 +3,142 @@
 #include "map.h"
 #include <chrono>
 #include <limits>
+/// ------------- BINARY MIN-HEAP FUNCTIONS -------------
+
+/// swap i and j element of the heap and update positions [ in O(1) ]
+/// need:
+/// - the priority queue Q
+/// - pos[] array for position in Q of the nodes 
+void Graph::swap_heap(int i, int j)
+{
+    int u = Q[i];
+    int v = Q[j];
+    Q[i] = v;
+    Q[j] = u;
+    pos[v] = i;
+    pos[u] = j;
+}
+
+/// MIN-HEAPIFY(Q, i): fa scendere il nodo in posizione i lungo l'albero -> Tempo: O(log |V|)
+/// questo è utile quando estraggo radice, il riordinamento è solo la discesa dell'elemento + alto verso il suo posto. al massimo mi occupa log |V|!!
+/// need:
+/// - the priority queue: Q
+/// - the Q size: heap_size, analog to the |V\S|
+/// - the distance from v0 array: D
+/// - function to swap two element of Q: swap_heap
+void Graph::min_heapify(int i)
+{
+    int l = 2 * i + 1; // figlio sinistro
+    int r = 2 * i + 2; // figlio destro
+    int smallest = i;
+
+    if (l < heap_size && D[Q[l]] < D[Q[i]])
+        smallest = l;
+    if (r < heap_size && D[Q[r]] < D[Q[smallest]])
+        smallest = r;
+
+    if (smallest != i)
+    {
+        swap_heap(i, smallest);
+        min_heapify(smallest); //ricorsivo
+    }
+}
+
+/// BUILD-MIN-HEAP(Q): costruisce il Min-Heap da floor(n/2)-1 downto 0 -> Tempo: Theta(|V|), Spazio: Theta(|V|)
+/// la geniale idea è partire da (n/2)-1. essendo un binary heap ho per costruzione le foglie tutte assieme poichè numero i nodi a strati.
+/// i=n/2-1 è l'ultimo elemento nodo interno, le latre son tutte foglie.
+/// need:
+/// - the priority queue: Q EMPTY
+/// - the Q size: heap_size, analog to the |V\S| = 0
+/// - pos[] array for position in Q of the nodes EMPTY
+/// - the total number of nodes: node_n 
+/// - the initial node v0
+/// - function min_heapify
+void Graph::build_min_heap(int v0)
+{
+    Q.resize(node_n - 1);
+    pos.assign(node_n, -1);
+    heap_size = 0;
+
+    // Inseriamo nell'array Q tutti i vertici di V \ {v0} -> Tempo: Theta(|V|)
+    for (int v = 0; v < node_n; v++)
+    {
+        if (v != v0)
+        {
+            Q[heap_size] = v;
+            pos[v] = heap_size;
+            heap_size++;
+        }
+    }
+
+    // Ciclo for da floor(n/2) - 1 downto 0 (salta le foglie che hanno altezza h=0)
+    // Costo: Sommatoria su h di ceil(n / 2^(h+1)) * O(h) = O(n * Sommatoria(h / 2^h)) = Theta(|V|)
+    for (int i = (heap_size / 2) - 1; i >= 0; i--)
+    {
+        min_heapify(i);
+    }
+}
+
+// EXTRACT-MIN(Q): estrae la radice Q[0] e riordina con min_heapify -> Tempo: O(log |V|), Spazio: O(1)
+/// need:
+/// - the priority queue: Q
+/// - the Q size: heap_size, analog to the |V\S|
+/// - pos[] array for position in Q of the nodes (not directly)
+/// - function min_heapify
+int Graph::extract_min()
+{
+    /*
+    int w = Q[0];
+    swap_heap(Q[0],Q[heap_size]);
+    Q.pop_back(); // w esce da Q (V \ S)
+    heap_size--;
+    min_heapify(0);
+    return w;
+
+    questo sarebbe il modo più vicino alla scrittura teorica per farlo.
+    il problema è poi fare un controllo veloce del fatto che i vicini di un certo v siano o meno in S (oppure V\S)
+    diventa immediato con pos[w]=-1 perché così se è in S allora ha pos = -1, se ha pos>0 allora è in V\S.
+    */
+   
+    int w = Q[0];
+    pos[w] = -1; // w esce da Q (V \ S) ed entra in S
+    heap_size--;
+
+    if (heap_size > 0)
+    {
+        Q[0] = Q[heap_size];
+        pos[Q[0]] = 0;
+        min_heapify(0);
+    }
+    return w;
+}
+
+/// DECREASE-KEY(Q, v): fa risalire v verso il padre (i - 1) / 2 -> Tempo: O(log |V|), Spazio: O(1)
+/// questo serve perché quando aggiorno i D[v] nel rilassamento modifico il peso di un nodo con cui è ordinata la Q.
+/// quidni io tramite pos[i] e decrease-key aggiorno i pesi solo da i in su! D può solo diminuire e so già che è minore di tutti quelli sotto di lui, perciò
+/// evito di controllarli tutti e controllo solo per ogni nodo solo i padri!
+/// need:
+/// - the priority queue: Q
+/// - the distance from v0 array: D
+/// - pos[] array for position in Q of the nodes
+/// - function swap_heap
+void Graph::decrease_key(int v)
+{
+    int i = pos[v];
+    while (i > 0)
+    {
+        int parent = (i - 1) / 2;
+        if (D[Q[i]] < D[Q[parent]])
+        {
+            swap_heap(i, parent);
+            i = parent;
+        }
+        else
+        {
+            break;
+        }
+    }
+}
 
 /// ------------- GRAPH FUNCTIONS -------------
 
@@ -22,8 +158,8 @@ Graph::Graph(Map &map, std::string impl, std::string metr)
     {
         implementation = "priority_queue";
         // Create adjacent List for priority queue mode
-        // Costo Spazio: S(n) = O(|V|+|E|)
-        // Costo Tempo : T(n) = O(|V|+|E|)
+        // Costo Spazio: S(|V|, |E|) = O(|V| + |E|)
+        // Costo Tempo : T(|V|, |E|) = O(|V| + |E|) -> O(|V|) allocazione array liste + O(|E|) inserimenti in testa O(1)
         GraphList.resize(node_n);
         for (int i = 0; i < edge_n; i++)
         {
@@ -43,8 +179,8 @@ Graph::Graph(Map &map, std::string impl, std::string metr)
     else if (implementation == "matrix")
     {
         // Create adjacent Matrix for array mode
-        // Costo Spazio: S(n) = Theta(|V|^2)
-        // Costo Tempo : T(n) = Theta(|V|^2 + |E|) = Theta(|V|^2) per inizializzare la matrice |V|x|V| a +inf e inserire gli archi
+        // Costo Spazio: S(n) = O(|V|^2)
+        // Costo Tempo : T(n) = O(|V|^2 + |E|) = O(|V|^2) per inizializzare la matrice |V|x|V| a +inf e inserire gli archi
         GraphMatrix.assign(node_n, std::vector<float>(node_n, INF));
         for (int v = 0; v < node_n; v++)
             GraphMatrix[v][v] = 0.0;
@@ -82,9 +218,9 @@ Graph::Graph(Map &map, std::string impl, std::string metr)
     std::cout << "  Weight definition  : " << (metrics == "space" ? "space (Space - on foot)" : "Time (length / speed_lim - car)") << "\n";
     if (implementation == "priority_queue")
     {
-        std::cout << "  Mode: Adjacent List + Priority Queue with Binary min-Heap\n";
-        std::cout << "  S(n) : O(n+|E|)\n";
-        std::cout << "  T(n)  : O(n+|E|)     -> " << build_seconds << " s\n";
+        std::cout << "  Mode: Adjacent List + Priority Queue with Binary Min-Heap\n";
+        std::cout << "  S(|V|, |E|) : O(|V| + |E|)\n";
+        std::cout << "  T(|V|, |E|) : O(|V| + |E|)     -> " << build_seconds << " s\n";
     }
     else
     {
@@ -137,7 +273,7 @@ void Graph::dijkstra(int v0, int end_id)
     // -------------------------- START MAIN ALGORITHM --------------------------
     if (implementation == "priority_queue")
     {
-        // ==================== CASO A: Adjacent List + Priority Queue with Binary min-Heapmap ====================
+        // ==================== CASO A: Adjacent List + Priority Queue with Binary Min-Heap ====================
         auto t0 = std::chrono::high_resolution_clock::now();
 
         // Riga 1: S = {v0} -> Tempo: O(1)
@@ -146,8 +282,7 @@ void Graph::dijkstra(int v0, int end_id)
         // Riga 2: D[v0] = 0 -> Tempo: O(1)
         D[v0] = 0.0;
 
-        // Righe 3-4: for each v in V \ S: D[v] = L(v0, v) -> Tempo: deg(|V|) (itero solo sui vicini di v0)
-
+        // Righe 3-4: for each v in V \ S: D[v] = L(v0, v) -> Tempo: O(deg(v0)) (itero solo sui vicini di v0)
         // uso curr come puntatore al nodo corrente. la mia idea è qulla seguente:
         // nel for creo un puntatore ad un oggetto adj_node che è nella posizione v0 della GraphList
         // poi finché questo puntatore non è nullo, e vado avanti con (*curr).next ovvero curr diventa il campo next dell'oggetto puntato originariamente da curr. abbreviato con la ->
@@ -161,14 +296,75 @@ void Graph::dijkstra(int v0, int end_id)
             }
         }
 
-        // Costruzione Priority Queue Q tramite BUILD-MIN-HEAP -> Tempo: Theta(|V|), Spazio: Theta(|V|)
-        //build_min_heap(......);
+        // Costruzione Priority Queue Q (che contiene V \ S) tramite BUILD-MIN-HEAP -> Tempo: Theta(|V|), Spazio: Theta(|V|)
+        build_min_heap(v0);
 
         auto t1 = std::chrono::high_resolution_clock::now();
         init_sec = std::chrono::duration<float>(t1 - t0).count();
 
-        // Riga 5: while S != V (al massimo |V|-1 iterazioni)
-        // todo
+        // Riga 5: while S != V, ovvero while Q non e' vuota (al massimo |V|-1 iterazioni)
+        while (heap_size > 0)
+        {
+            // Riga 6: scegli w in V \ S per cui D[w] e' minimo e rimuovilo da Q -> w = EXTRACT-MIN(Q)
+            // Costo iterazione i: O(log |V|) | Costo totale sul while: Sommatoria_{i=1..|V|-1} O(log |V|) = O(|V| log |V|)
+            auto tm0 = std::chrono::high_resolution_clock::now();
+            
+            //estraggo w min
+            int w = extract_min();
+            
+            auto tm1 = std::chrono::high_resolution_clock::now();
+            min_search_sec += std::chrono::duration<float>(tm1 - tm0).count();
+
+            // Riga 7: if D[w] == +inf => break -> Tempo: O(1)
+            if (D[w] == INF)
+            {
+                std::cout << "  Destination node number " << end_id << " NOT reachable (D[end] = +inf).\n";
+                break;
+            }
+
+            // Riga 8: S = S U {w} -> Tempo: O(1)
+            S.push_back(w);
+            visited_order.push_back(w);
+
+            if (w == end_id)
+            {
+                std::cout << "[|S|=" << S.size() << " | |Q|=" << heap_size << "] "
+                          << "Choosen destination w=" << w << " with final D[w]=" << D[w] << "\n";
+                break;
+            }
+
+            // Righe 9-10: for each v in Adj[w], lo faccio grazie ad aver salvato w => GraphList[w].head punta a tutta la sua sola lista di vicini
+            auto tu0 = std::chrono::high_resolution_clock::now();
+            
+            int updated_v = -1;
+            float old_d = INF;
+
+            for (adj_node *curr = GraphList[w].head; curr != nullptr; curr = curr->next)
+            {
+                int v = curr->id;
+                // Controllo in O(1) se v appartiene a V \ S (cioe' se e' ancora dentro Q: pos[v] != -1)
+                if (pos[v] != -1)
+                {
+                    if (D[w] + curr->weight < D[v])
+                    {
+                        old_d = D[v];
+                        D[v] = D[w] + curr->weight;
+                        pi[v] = w;
+                        decrease_key(v); // Aggiorna la posizione di v nel Min-Heap Q in O(log |V|)
+                        updated_v = v;
+                    }
+                }
+            }
+            auto tu1 = std::chrono::high_resolution_clock::now();
+            update_sec += std::chrono::duration<float>(tu1 - tu0).count();
+
+            // Stampa in tempo reale l'evoluzione di S, Q e D[v]
+            std::cout << "[|S|=" << S.size() << " | |Q|=" << heap_size << "] "
+                      << "Choosen w=" << w << " with D[w]=" << D[w];
+            if (updated_v != -1)
+                std::cout << "  --> Relaxed D[" << updated_v << "]: " << old_d << " -> " << D[updated_v];
+            std::cout << "\n";
+        }
     }
     else
     {
@@ -279,7 +475,11 @@ void Graph::dijkstra(int v0, int end_id)
     std::cout << "==================================================================\n";
     if (implementation == "priority_queue")
     {
-        // todo
+        std::cout << "  Righe 1-4 (Init D, S + BUILD-MIN-HEAP) [Time: O(|V|)]     : " << init_sec << " s\n";
+        std::cout << "  Riga 6+8  (EXTRACT-MIN on Q)           [Time: O(|V| log |V|)] : " << min_search_sec << " s\n";
+        std::cout << "  Righe 9-10(DECREASE-KEY on Adj[w])     [Time: O(|E| log |V|)] : " << update_sec << " s\n";
+        std::cout << "  ----------------------------------------------------------------\n";
+        std::cout << "  Total Time cost: T(|V|,|E|) = O((|V|+|E|) log |V|)  |  Space: S(|V|,|E|) = Theta(|V|+|E|)\n";
     }
     else
     {
@@ -311,5 +511,14 @@ void Graph::dijkstra(int v0, int end_id)
 
 Graph::~Graph()
 {
-    // todo adj list
+    for (int i = 0; i < (int)GraphList.size(); i++)
+    {
+        adj_node *curr = GraphList[i].head;
+        while (curr != nullptr)
+        {
+            adj_node *temp = curr;
+            curr = curr->next;
+            delete temp;
+        }
+    }
 }
