@@ -58,6 +58,10 @@ Map::Map(std::string filename)
                 else if (temp_vars.size() == 3)
                 {
                     temp_node.id = std::stoi(temp_vars[0]);
+                    if (!(temp_node.id >= 0))
+                    {
+                        throw std::runtime_error("\033[1;31m\n\n[ERROR] Negative node id encountered. Please check file .pycgrc\n\n\033[0m");
+                    }
                     temp_node.pos_y = std::stof(temp_vars[1]);
                     temp_node.pos_x = std::stof(temp_vars[2]);
                     nodes[temp_node.id] = temp_node;
@@ -69,6 +73,10 @@ Map::Map(std::string filename)
                     temp_edge.id_finish = std::stoi(temp_vars[1]);
                     temp_edge.length = std::stof(temp_vars[2]);
                     temp_edge.speed_lim = std::stof(temp_vars[4]);
+                    if ((!(temp_edge.id_start >= 0)) || (!(temp_edge.id_finish >= 0)) || (!(temp_edge.length >= 0)) || (!(temp_edge.speed_lim >= 0)))
+                    {
+                        throw std::runtime_error("\033[1;31m\n\n[ERROR] Negative quantity in edge definition encountered (Start, Finish, Length, Type, Speed). Please check file .pycgrc\n\n\033[0m");
+                    }
                     edges.push_back(temp_edge);
 
                     // Handle bidirectional edges by appending a reverse edge
