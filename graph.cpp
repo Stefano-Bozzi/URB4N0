@@ -21,7 +21,24 @@ Graph::Graph(Map &map, std::string impl, std::string metr)
     if (implementation == "priority_queue" || implementation == "priority-queue")
     {
         implementation = "priority_queue";
-        // todo
+        // Create adjacent List for priority queue mode
+        // Costo Spazio: S(n) = O(|V|+|E|)
+        // Costo Tempo : T(n) = O(|V|+|E|)
+        GraphList.resize(node_n);
+        for (int i = 0; i < edge_n; i++)
+        {
+            map_edge e = map.get_edge(i);
+            float weight = 0.;
+            if (metrics == "space")
+                weight = e.length;
+            else if (metrics == "time")
+                weight = e.length / e.speed_lim;
+            else
+            {
+                throw std::runtime_error("\033[1;31m\n\n[ERROR] Metrics not specified correctly. Please verify the usage.\n\n\033[0m");
+            }
+            GraphList[e.id_start].enqueue(e.id_finish, weight);
+        }
     }
     else if (implementation == "matrix")
     {
@@ -65,7 +82,9 @@ Graph::Graph(Map &map, std::string impl, std::string metr)
     std::cout << "  Weight definition  : " << (metrics == "space" ? "space (Space - on foot)" : "Time (length / speed_lim - car)") << "\n";
     if (implementation == "priority_queue")
     {
-        // todo
+        std::cout << "  Mode: Adjacent List + Priority Queue with Binary min-Heap\n";
+        std::cout << "  S(n) : O(n+|E|)\n";
+        std::cout << "  T(n)  : O(n+|E|)     -> " << build_seconds << " s\n";
     }
     else
     {
