@@ -137,6 +137,37 @@ void Graph::dijkstra(int v0, int end_id)
     // -------------------------- START MAIN ALGORITHM --------------------------
     if (implementation == "priority_queue")
     {
+        // ==================== CASO A: Adjacent List + Priority Queue with Binary min-Heapmap ====================
+        auto t0 = std::chrono::high_resolution_clock::now();
+
+        // Riga 1: S = {v0} -> Tempo: O(1)
+        S.push_back(v0);
+
+        // Riga 2: D[v0] = 0 -> Tempo: O(1)
+        D[v0] = 0.0;
+
+        // Righe 3-4: for each v in V \ S: D[v] = L(v0, v) -> Tempo: deg(|V|) (itero solo sui vicini di v0)
+
+        // uso curr come puntatore al nodo corrente. la mia idea è qulla seguente:
+        // nel for creo un puntatore ad un oggetto adj_node che è nella posizione v0 della GraphList
+        // poi finché questo puntatore non è nullo, e vado avanti con (*curr).next ovvero curr diventa il campo next dell'oggetto puntato originariamente da curr. abbreviato con la ->
+        for (adj_node *curr = GraphList[v0].head; curr != nullptr; curr = curr->next)
+        {
+            int v = curr->id;
+            if (curr->weight < D[v])
+            {
+                D[v] = curr->weight;
+                pi[v] = v0; // qui salvo il predecessore
+            }
+        }
+
+        // Costruzione Priority Queue Q tramite BUILD-MIN-HEAP -> Tempo: Theta(|V|), Spazio: Theta(|V|)
+        //build_min_heap(......);
+
+        auto t1 = std::chrono::high_resolution_clock::now();
+        init_sec = std::chrono::duration<float>(t1 - t0).count();
+
+        // Riga 5: while S != V (al massimo |V|-1 iterazioni)
         // todo
     }
     else
