@@ -1,4 +1,3 @@
-
 <div align="center">
 
 # URB4N0
@@ -15,10 +14,10 @@
 [Prerequisites](#prerequisites) •
 [Data Preparation](#data-preparation-workflow) •
 [Building](#building) •
-[Usage](#usage)
-[Contributing](#contributing)
-[License](#license)
-[Credit](#credits)
+[Usage](#usage) •
+[Contributing](#contributing) •
+[License](#license) •
+[Acknowledgements](#acknowledgements) •
 [Author](#author)
 
 </div>
@@ -32,18 +31,26 @@
 The program parses a road network graph extracted from OpenStreetMap (`.pycgrc` format) and overlays it onto the corresponding raster map image using **SFML 3**. It is designed to compare—both theoretically and empirically—how different data structures and edge-weight metrics affect shortest-path computation.
 
 <div align="center">
-<table>
+<table style="width: 100%; table-layout: fixed;">
    <tr>
      <td align="center"><b>Metric Comparison: <code>time</code> vs <code>space</code></b></td>
      <td align="center"><b>Performance: <code>priority-queue</code> vs <code>matrix</code></b></td>
    </tr>
    <tr>
-     <td><img src="assets/demo_space_vs_time.gif" alt="Space vs Time Routing Demo" width="700"/></td>
-     <td><img src="assets/demo_matrix_vs_pq.gif" alt="Matrix vs Priority Queue Benchmark" width="700"/></td>
+     <td>
+       <img src="assets/demo_space_vs_time.gif"
+            alt="Space vs Time Routing Demo"
+            style="width: 100%; max-width: 100%; height: auto;"/>
+     </td>
+     <td>
+       <img src="assets/demo_matrix_vs_pq.gif"
+            alt="Matrix vs Priority Queue Benchmark"
+            style="width: 100%; max-width: 100%; height: auto;"/>
+     </td>
    </tr>
    <tr>
-     <td align="center"><i>Vehicular fastest route (left) vs pedestrian shortest distance (right)</i></td>
-     <td align="center"><i>Priority Queue on the left (0.038672 s) and matrix on the right (0.794631 s)</i></td>
+     <td align="center"><i>Vehicular fastest route (left) vs shortest distance (right)</i></td>
+     <td align="center"><i>Priority Queue on the left (0.038672 s) and Matrix on the right (0.794631 s)</i></td>
    </tr>
 </table>
 </div>
@@ -61,8 +68,8 @@ The solver implements two classic representations of the graph $G = (V, E)$ and 
 
 Both implementations support two strictly positive edge-weight metrics $w: E \to \mathbb{R}^+$:
 
-* **`space`** *(Pedestrian / Distance)*: $w(u,v) = \text{length}$, minimizing physical distance in meters.
-* **`time`** *(Vehicular / Travel Time)*: $w(u,v) = \frac{\text{length}}{\text{speed\_lim}}$, minimizing traversal time based on road speed limits.
+* **`space`** *(Distance)*: $w(u,v) = length$, minimizing physical distance in meters.
+* **`time`** *(Travel Time)*: $w(u,v) = \frac{length}{speed}$, minimizing estimated traversal time based on road lengths and speed limits.
 
 ---
 
@@ -108,7 +115,7 @@ Both implementations support two strictly positive edge-weight metrics $w: E \to
 Use **[OsmToRoadGraph](https://github.com/AndGem/OsmToRoadGraph)** to convert the `.osm` XML file into a road graph:
 
 ```bash
-git clone [https://github.com/AndGem/OsmToRoadGraph.git](https://github.com/AndGem/OsmToRoadGraph.git)
+git clone https://github.com/AndGem/OsmToRoadGraph.git
 cd OsmToRoadGraph
 python3 run.py -f /path/to/map.osm -n c -c
 
@@ -127,7 +134,7 @@ python3 run.py -f /path/to/map.osm -n c -c
 
 ## Building
 
-*(If you already have a pre-built binary, skip to [Usage](https://www.google.com/search?q=%23usage)).*
+*(If you already have a pre-built binary, skip to [Usage](#usage)).*
 
 From the root directory of the repository:
 
@@ -204,9 +211,16 @@ Please include a clear and detailed description of your changes or suggestions.
 ## License
 The code is released under the MIT License. The MIT License is a permissive software license from the Massachusetts Institute of Technology that places very few restrictions on reuse. For more details and the complete license text, see the [LICENSE](./LICENSE) file.
 
-## Credits
-* [OpenStreetMap](https://www.openstreetmap.org/) for open navigation data;
-* [OsmToRoadGraph](https://github.com/AndGem/OsmToRoadGraph)** to convert the `.osm` XML file to `.pycgrc`.
+## Acknowledgements
+
+URB4N0 does not depend on the external data preparation tools listed below. Its implementation is self-contained and operates on road network datasets provided in the `.pycgrc` format, introduced by OsmToRoadGraph.
+
+The following resources are acknowledged for their contribution to the data preparation workflow and as a possible way to obtain the required input format:
+
+- [OpenStreetMap](https://www.openstreetmap.org/) for providing the geographical road network data.
+- [OsmToRoadGraph](https://github.com/AndGem/OsmToRoadGraph) for introducing the `.pycgrc` format and providing an optional tool to convert OpenStreetMap `.osm` data into contracted road graph datasets.
+
+Neither tool is a software dependency of URB4N0. The application does not rely on OsmToRoadGraph's implementation or conversion pipeline, but only on the resulting graph file format.
 
 ## Author
 Developed by [Stefano-Bozzi](https://github.com/Stefano-Bozzi).
