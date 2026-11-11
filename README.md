@@ -15,6 +15,7 @@
 [Data Preparation](#data-preparation-workflow) •
 [Building](#building) •
 [Usage](#usage) •
+[Future Improvements](#future-improvements) •
 [Contributing](#contributing) •
 [License](#license) •
 [Acknowledgements](#acknowledgements) •
@@ -28,7 +29,7 @@
 
 **URB4N0** is an interactive C++ application that solves and visualizes the Single-Source Shortest Path problem on urban road networks using **Dijkstra's algorithm**. 
 
-The program parses a road network graph extracted from OpenStreetMap (`.pycgrc` format) and overlays it onto the corresponding raster map image using **SFML 3**. It is designed to compare—both theoretically and empirically—how different data structures and edge-weight metrics affect shortest-path computation.
+The program parses a road network graph extracted from OpenStreetMap (`.pycgrc` / `.pycgr` format) and overlays it onto the corresponding raster map image using **SFML 3**. It is designed to compare—both theoretically and empirically—how different data structures and edge-weight metrics affect shortest-path computation.
 
 <div align="center">
 <table style="width: 100%; table-layout: fixed;">
@@ -50,7 +51,7 @@ The program parses a road network graph extracted from OpenStreetMap (`.pycgrc` 
    </tr>
    <tr>
      <td align="center"><i>Vehicular fastest route (left) vs shortest distance (right)</i></td>
-     <td align="center"><i>Priority Queue on the left (0.038672 s) and Matrix on the right (0.794631 s)</i></td>
+     <td align="center"><i>Priority Queue (left, 0.038672 s) vs Matrix (right, 0.794631 s)</i></td>
    </tr>
 </table>
 </div>
@@ -63,8 +64,8 @@ The solver implements two classic representations of the graph $G = (V, E)$ and 
 
 | Mode | Graph Representation | $V \setminus S$ Structure | Initialization | Extract-Min (Total) | Relaxation (Total) | Total Time $T$ | Total Space $S$ |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **`matrix`** | Adjacency Matrix | Unordered Array | $\Theta(\|V\|)$ | $\Theta(\|V\|^2)$ | $\Theta(\|V\|^2)$ | $\Theta(\|V\|^2)$ | $\Theta(\|V\|^2)$ |
-| **`priority-queue`** | Adjacency List | Binary Min-Heap | $\Theta(\|V\|)$ | $O(\|V\| \log \|V\|)$ | $O(\|E\| \log \|V\|)$ | $O((\|V\| + \|E\|) \log \|V\|)$ | $\Theta(\|V\| + \|E\|)$ |
+| **`matrix`** | Adjacency Matrix | Unordered Array | $O(\|V\|)$ | $O(\|V\|^2)$ | $O(\|V\|^2)$ | $O(\|V\|^2)$ | $O(\|V\|^2)$ |
+| **`priority-queue`** | Adjacency List | Binary Min-Heap | $O(\|V\|)$ | $O(\|V\| \log \|V\|)$ | $O(\|E\| \log \|V\|)$ | $O((\|V\| + \|E\|) \log \|V\|)$ | $O(\|V\| + \|E\|)$ |
 
 Both implementations support two strictly positive edge-weight metrics $w: E \to \mathbb{R}^+$:
 
@@ -86,7 +87,7 @@ Both implementations support two strictly positive edge-weight metrics $w: E \to
 
 ## Data Preparation Workflow
 
-`URB4N0` does not fetch map data from the internet at runtime. It requires two local files: a raster background image and a plain-text road graph file (`.pycgrc`).
+`URB4N0` does not fetch map data from the internet at runtime. It requires two local files: a raster background image and a plain-text road graph file (`.pycgrc` or `.pycgr`).
 
 > [!NOTE]
 > If you already have a matching map image and `.pycgrc` dataset, you can skip directly to the [Building](#building) section.
@@ -122,7 +123,7 @@ python3 run.py -f /path/to/map.osm -n c -c
 ```
 
 | Flag | Description |
-| --- | --- |
+| :--- | :--- |
 | `-f <file.osm>` | Path to the input `.osm` XML file. |
 | `-n {p,b,c}` | Selects the transportation network (`p` = pedestrian, `b` = bicycle, `c` = car). |
 | `-c` (`--contract`) | Generates a contracted **`.pycgrc`** file in addition to the raw `.pycgr` file. |
@@ -144,7 +145,6 @@ cmake -S . -B build
 
 # 2. Compile the executable
 cmake --build build
-
 ```
 
 The compiled binary will be generated at `./build/urb4n0`.
@@ -155,17 +155,18 @@ The compiled binary will be generated at `./build/urb4n0`.
 
 ### Syntax
 
-```bash
-./build/urb4n0 <map_image.png> <map_data.pycgrc> [priority-queue|matrix] [space|time] [min_lon] [min_lat] [max_lon] [max_lat]
+Arguments are positional; optional parameters must be provided in the following order:
 
+```bash
+./build/urb4n0 <map_image.png> <map_data.pycgrc> [priority-queue|matrix [space|time [min_lon min_lat max_lon max_lat]]]
 ```
 
 ### Command-Line Arguments
 
 | Argument | Status | Default | Description |
-| --- | --- | --- | --- |
+| :--- | :--- | :--- | :--- |
 | `<map_image.png>` | **Required** | — | Path to the background raster map image. |
-| `<map_data.pycgrc>` | **Required** | — | Path to the `.pycgrc` road network file. |
+| `<map_data.pycgrc>` | **Required** | — | Path to the `.pycgrc` (or `.pycgr`) road network file. |
 | `[priority-queue|matrix]` | Optional | `matrix` | Data structure used for the graph and $V \setminus S$. |
 | `[space|time]` | Optional | `space` | Edge weight metric (`space` = meters, `time` = length / speed limit). |
 | `[min_lon] [min_lat] [max_lon] [max_lat]` | Optional | Node bounds | Explicit geographical bounding box of the map image. |
@@ -176,32 +177,42 @@ The compiled binary will be generated at `./build/urb4n0`.
 
 ```bash
 ./build/urb4n0 map_U_1.png map.pycgrc matrix space 9.1420000 45.4425500 9.2186500 45.4992500
-
 ```
 
 **2. Adjacency List + Binary Min-Heap (`time` metric, explicit bounding box):**
 
 ```bash
 ./build/urb4n0 map_U_1.png map.pycgrc priority-queue time 9.1420000 45.4425500 9.2186500 45.4992500
-
 ```
 
 **3. Default configuration (`matrix`, `space`, automatic node-based bounding box):**
 
 ```bash
 ./build/urb4n0 map_U_1.png map.pycgrc
-
 ```
 
 ### Interactive Controls
 
 | Input | Action | Visual / Terminal Feedback |
-| --- | --- | --- |
+| :--- | :--- | :--- |
 | **Mouse Hover** | Inspect road nodes | Highlights the nearest node within a 5px radius in **Light Blue**. |
 | **1st Left-Click** | Select Start Node ($v_0$) | Marks the source vertex in **Green**. |
 | **2nd Left-Click** | Select End Node ($v_{\text{end}}$) | Marks the destination vertex in **Red**. |
 | **Enter Key** | Run Dijkstra's Algorithm | Logs real-time $D[v]$ relaxations and phase timings to the terminal; animates the visited set $S$ (**Blue/Violet**) and optimal path (**Purple**) on the map. |
 | **3rd Left-Click** | Reset & New Selection | Clears the previous run's visualization and sets a new Start Node. |
+
+---
+
+## Future Improvements
+
+Planned extensions and architectural refinements for future releases include:
+
+- **Multi-Modal Network Profiles**: Support dedicated network graphs and traversal rules for different transportation modes (`pedestrian`, `bicycle`, `car`), rather than relying solely on distance vs. speed-limit weighting on a single road graph.
+- **Native Graph Format & Parser**: Decouple the application from the external `.pycgrc` / `.pycgr` format by introducing a custom, standardized graph format with stricter schema validation and file-type checking.
+- **Flexible CLI Argument Parsing**: Replace strict positional arguments with flag-based options (e.g., `--mode`, `--metric`, `--bbox`) for a more intuitive command-line interface.
+- **Automated OpenStreetMap Pipeline**: Integrate a built-in data fetching and conversion pipeline to download bounding-box `.osm` data and matching map tiles directly, removing manual preprocessing steps.
+
+---
 
 ## Contributing
 
@@ -209,6 +220,7 @@ If you'd like to report a bug, suggest a feature, or submit code, feel free to o
 Please include a clear and detailed description of your changes or suggestions.
 
 ## License
+
 The code is released under the MIT License. The MIT License is a permissive software license from the Massachusetts Institute of Technology that places very few restrictions on reuse. For more details and the complete license text, see the [LICENSE](./LICENSE) file.
 
 ## Acknowledgements
@@ -223,4 +235,5 @@ The following resources are acknowledged for their contribution to the data prep
 Neither tool is a software dependency of URB4N0. The application does not rely on OsmToRoadGraph's implementation or conversion pipeline, but only on the resulting graph file format.
 
 ## Author
+
 Developed by [Stefano-Bozzi](https://github.com/Stefano-Bozzi).
