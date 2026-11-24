@@ -47,7 +47,7 @@ private:
     // 2. Adjacent List -> Space: S(|V|, |E|) = O(|V| + |E|)
     std::vector<adj_list> GraphList;
 
-    // 3. Priority Queue (Binary Min-Heap on array Q representing V \ S) -> Space: Theta(|V|)
+    // 3. Priority Queue (Binary Min-Heap on array Q representing V \ S) -> Space: O(|V|)
     // lft son = 2*i + 1, rght son = 2*i + 2, dad = (i - 1) / 2
     std::vector<int> Q;
     std::vector<int> pos; // pos[v] tracks index of v in Q (pos[v] == -1 if v is in S) for O(1) lookup in DECREASE-KEY
@@ -56,12 +56,12 @@ private:
     // Binary Min-Heap methods:
     void swap_heap(int i, int j); // Time Cost: O(1)
     void min_heapify(int i);      // Time Cost: O(log |V|)
-    void build_min_heap(int v0);  // Time Cost: Theta(|V|)
+    void build_min_heap(int v0);  // Time Cost: O(|V|)
     int extract_min();            // Time Cost: O(log |V|)
     void decrease_key(int v);     // Time Cost: O(log |V|)
 
 public:
-    // Structures Dijkstra(G, v0) -> Space: Theta(|V|)
+    // Structures Dijkstra(G, v0)
     std::vector<float> D;           // D[v]: estimate min distance from v0 to v
     std::vector<int> S;             // S: alredy visited nodes
     std::vector<int> V_min_S;       // V\S: remaining not visited nodes (used in matrix mode)

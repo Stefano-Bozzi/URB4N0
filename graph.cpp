@@ -8,7 +8,7 @@
 /// swap i and j element of the heap and update positions [ in O(1) ]
 /// need:
 /// - the priority queue Q
-/// - pos[] array for position in Q of the nodes 
+/// - pos[] array for position in Q of the nodes
 void Graph::swap_heap(int i, int j)
 {
     int u = Q[i];
@@ -40,18 +40,18 @@ void Graph::min_heapify(int i)
     if (smallest != i)
     {
         swap_heap(i, smallest);
-        min_heapify(smallest); //ricorsivo
+        min_heapify(smallest); // ricorsivo
     }
 }
 
-/// BUILD-MIN-HEAP(Q): costruisce il Min-Heap da floor(n/2)-1 downto 0 -> Tempo: Theta(|V|), Spazio: Theta(|V|)
+/// BUILD-MIN-HEAP(Q): costruisce il Min-Heap da floor(n/2)-1 downto 0 -> Tempo: O(|V|)
 /// la geniale idea è partire da (n/2)-1. essendo un binary heap ho per costruzione le foglie tutte assieme poichè numero i nodi a strati.
 /// i=n/2-1 è l'ultimo elemento nodo interno, le latre son tutte foglie.
 /// need:
 /// - the priority queue: Q EMPTY
 /// - the Q size: heap_size, analog to the |V\S| = 0
 /// - pos[] array for position in Q of the nodes EMPTY
-/// - the total number of nodes: node_n 
+/// - the total number of nodes: node_n
 /// - the initial node v0
 /// - function min_heapify
 void Graph::build_min_heap(int v0)
@@ -60,7 +60,7 @@ void Graph::build_min_heap(int v0)
     pos.assign(node_n, -1);
     heap_size = 0;
 
-    // Inseriamo nell'array Q tutti i vertici di V \ {v0} -> Tempo: Theta(|V|)
+    // Inseriamo nell'array Q tutti i vertici di V \ {v0} -> Tempo: O(|V|)
     for (int v = 0; v < node_n; v++)
     {
         if (v != v0)
@@ -72,14 +72,14 @@ void Graph::build_min_heap(int v0)
     }
 
     // Ciclo for da floor(n/2) - 1 downto 0 (salta le foglie che hanno altezza h=0)
-    // Costo: Sommatoria su h di ceil(n / 2^(h+1)) * O(h) = O(n * Sommatoria(h / 2^h)) = Theta(|V|)
+    // Costo: Sommatoria su h di ceil(n / 2^(h+1)) * O(h) = O(n * Sommatoria(h / 2^h)) = O(|V|)
     for (int i = (heap_size / 2) - 1; i >= 0; i--)
     {
         min_heapify(i);
     }
 }
 
-// EXTRACT-MIN(Q): estrae la radice Q[0] e riordina con min_heapify -> Tempo: O(log |V|), Spazio: O(1)
+// EXTRACT-MIN(Q): estrae la radice Q[0] e riordina con min_heapify -> Tempo: O(log |V|)
 /// need:
 /// - the priority queue: Q
 /// - the Q size: heap_size, analog to the |V\S|
@@ -99,7 +99,7 @@ int Graph::extract_min()
     il problema è poi fare un controllo veloce del fatto che i vicini di un certo v siano o meno in S (oppure V\S)
     diventa immediato con pos[w]=-1 perché così se è in S allora ha pos = -1, se ha pos>0 allora è in V\S.
     */
-   
+
     int w = Q[0];
     pos[w] = -1; // w esce da Q (V \ S) ed entra in S
     heap_size--;
@@ -179,8 +179,8 @@ Graph::Graph(Map &map, std::string impl, std::string metr)
     else if (implementation == "matrix")
     {
         // Create adjacent Matrix for array mode
-        // Costo Spazio: S(n) = O(|V|^2)
-        // Costo Tempo : T(n) = O(|V|^2 + |E|) = O(|V|^2) per inizializzare la matrice |V|x|V| a +inf e inserire gli archi
+        // Costo Spazio: S(|V|) = O(|V|^2)
+        // Costo Tempo : T(|V|) = O(|V|^2 + |E|) = O(|V|^2) per inizializzare la matrice |V|x|V| a +inf e inserire gli archi
         GraphMatrix.assign(node_n, std::vector<float>(node_n, INF));
         for (int v = 0; v < node_n; v++)
             GraphMatrix[v][v] = 0.0;
@@ -225,8 +225,8 @@ Graph::Graph(Map &map, std::string impl, std::string metr)
     else
     {
         std::cout << "  Mode: Adjacent Matrix + Array\n";
-        std::cout << "  S(n) : O(n^2)\n";
-        std::cout << "  T(n)  : O(n^2)     -> " << build_seconds << " s\n";
+        std::cout << "  S(|V|) : O(|V|^2)\n";
+        std::cout << "  T(|V|)  : O(|V|^2)     -> " << build_seconds << " s\n";
     }
     std::cout << "==================================================================\n";
     std::cout << "Select on map Start (Green) and End (Red), then press ENTER or select again other starting and ending nodes.\n\n";
@@ -239,7 +239,7 @@ void Graph::dijkstra(int v0, int end_id)
 {
     float INF = std::numeric_limits<float>::infinity();
 
-    // Allocazione strutture ausiliarie D, S, pi -> Costo in Spazio: S(n) = Theta(|V|)
+    // Allocazione strutture ausiliarie D, S, pi -> Costo in Spazio: S(|V|) = O(|V|)
     D.assign(node_n, INF);
     pi.assign(node_n, -1);
     visited_order.clear();
@@ -296,7 +296,7 @@ void Graph::dijkstra(int v0, int end_id)
             }
         }
 
-        // Costruzione Priority Queue Q (che contiene V \ S) tramite BUILD-MIN-HEAP -> Tempo: Theta(|V|), Spazio: Theta(|V|)
+        // Costruzione Priority Queue Q (che contiene V \ S) tramite BUILD-MIN-HEAP -> Tempo: O(|V|)
         build_min_heap(v0);
 
         auto t1 = std::chrono::high_resolution_clock::now();
@@ -308,10 +308,10 @@ void Graph::dijkstra(int v0, int end_id)
             // Riga 6: scegli w in V \ S per cui D[w] e' minimo e rimuovilo da Q -> w = EXTRACT-MIN(Q)
             // Costo iterazione i: O(log |V|) | Costo totale sul while: Sommatoria_{i=1..|V|-1} O(log |V|) = O(|V| log |V|)
             auto tm0 = std::chrono::high_resolution_clock::now();
-            
-            //estraggo w min
+
+            // estraggo w min
             int w = extract_min();
-            
+
             auto tm1 = std::chrono::high_resolution_clock::now();
             min_search_sec += std::chrono::duration<float>(tm1 - tm0).count();
 
@@ -335,7 +335,7 @@ void Graph::dijkstra(int v0, int end_id)
 
             // Righe 9-10: for each v in Adj[w], lo faccio grazie ad aver salvato w => GraphList[w].head punta a tutta la sua sola lista di vicini
             auto tu0 = std::chrono::high_resolution_clock::now();
-            
+
             int updated_v = -1;
             float old_d = INF;
 
@@ -377,7 +377,7 @@ void Graph::dijkstra(int v0, int end_id)
         // Riga 2: D[v0] = 0 -> Tempo: O(1)
         D[v0] = 0.0;
 
-        // Righe 3-4: for each v in V \ S: D[v] = L(v0, v) -> Tempo: Theta(|V|)
+        // Righe 3-4: for each v in V \ S: D[v] = L(v0, v) -> Tempo: O(|V|)
         for (int i = 0; i < V_min_S.size(); i++)
         {
             int v = V_min_S[i];
@@ -393,7 +393,7 @@ void Graph::dijkstra(int v0, int end_id)
         while (!V_min_S.empty())
         {
             // Riga 6: scegli w in V \ S per cui D[w] e' minimo (scansione lineare dell'array D)
-            // Costo iterazione i: Theta(|V| - i) | Costo totale sul while: Sommatoria(|V|-i) = Theta(|V|^2)
+            // Costo iterazione i: O(|V| - i) | Costo totale sul while: Sommatoria(|V|-i) = O(|V|^2)
             auto tm0 = std::chrono::high_resolution_clock::now();
             int min_pos = 0;
             for (int i = 1; i < V_min_S.size(); i++)
@@ -427,7 +427,7 @@ void Graph::dijkstra(int v0, int end_id)
             }
 
             // Righe 9-10: for each v in V \ S: D[v] <- min(D[v], D[w] + L(w, v))
-            // Costo iterazione i: Theta(|V| - i) | Costo totale sul while: Theta(|V|^2)
+            // Costo iterazione i: O(|V| - i) | Costo totale sul while: O(|V|^2)
             auto tu0 = std::chrono::high_resolution_clock::now();
             int updated_v = -1;
             float old_d = INF;
@@ -479,7 +479,7 @@ void Graph::dijkstra(int v0, int end_id)
         std::cout << "  Riga 6+8  (EXTRACT-MIN on Q)           [Time: O(|V| log |V|)] : " << min_search_sec << " s\n";
         std::cout << "  Righe 9-10(DECREASE-KEY on Adj[w])     [Time: O(|E| log |V|)] : " << update_sec << " s\n";
         std::cout << "  ----------------------------------------------------------------\n";
-        std::cout << "  Total Time cost: T(|V|,|E|) = O((|V|+|E|) log |V|)  |  Space: S(|V|,|E|) = Theta(|V|+|E|)\n";
+        std::cout << "  Total Time cost: T(|V|,|E|) = O((|V|+|E|) log |V|)  |  Space: S(|V|,|E|) = O(|V|+|E|)\n";
     }
     else
     {
